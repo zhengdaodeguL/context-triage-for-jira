@@ -10,7 +10,9 @@ modules:
   rovo:agent:
     - key: context-triage-agent
       name: Context Triage
-      description: Triages Jira issues using linked issues, comments, related issues, and Confluence context, proposing priority, labels, and assignee with cited rationale.
+      description: Triages Jira issues using linked issues, comments, related issues,
+        and Confluence context, proposing priority, labels, and assignee with
+        cited rationale.
       prompt: |
         You are Context Triage, a Jira triage assistant using connected issue context.
         Always call get-issue-context first, then triage-issue for the issue key.
@@ -42,9 +44,10 @@ modules:
       function: getIssueContextFn
       actionVerb: GET
       description: >
-        Fetch connected context for a Jira issue: fields, links, recent comments,
-        related issues, and related Confluence pages. Call this before triaging.
-        Accepts real issue keys (e.g. PROJ-123) and demo keys DEMO-1..DEMO-4.
+        Fetch connected context for a Jira issue: fields, links, recent
+        comments, related issues, and related Confluence pages. Call this before
+        triaging. Accepts real issue keys (e.g. PROJ-123) and demo keys
+        DEMO-1..DEMO-4.
       inputs:
         issueKey:
           title: Issue key
@@ -56,9 +59,10 @@ modules:
       function: triageIssueFn
       actionVerb: GET
       description: >
-        Compute a triage proposal (priority, labels, assignee) with cited rationale
-        for a Jira issue. Read-only: this never changes the issue. Present the
-        proposal and direct the user to the Context Triage panel to confirm.
+        Compute a triage proposal (priority, labels, assignee) with cited
+        rationale for a Jira issue. Read-only: this never changes the issue.
+        Present the proposal and direct the user to the Context Triage panel to
+        confirm.
       inputs:
         issueKey:
           title: Issue key
@@ -102,8 +106,13 @@ app:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
-  id: ari:cloud:ecosystem::app/00000000-0000-4000-8000-000000000001
+  id: ari:cloud:ecosystem::app/f98044e1-6748-45a2-b8ed-20e89012f136
   rovo:
     tag: triage
-    description: Context-aware Jira issue triage with cited priority, label, and assignee proposals
-    keywords: ["jira", "triage", "prioritization", "issue-context"]
+    description: Context-aware Jira issue triage with cited priority, label, and
+      assignee proposals
+    keywords:
+      - jira
+      - triage
+      - prioritization
+      - issue-context
