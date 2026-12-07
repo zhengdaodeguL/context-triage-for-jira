@@ -6,12 +6,12 @@ narration and captions. Zoom the browser to 110–125% for panel readability.
 
 Panel evidence: **2.2.0**, **contexttriage.atlassian.net**, captured
 **2026-12-07 20:58 CST**. Scores below are the verified live values at capture.
-The opening proposal precedes Apply; the later re-run scores 93/100.
+The opening proposal precedes Apply; the later re-run scores 100/100.
 
 ## Capture preparation
 
 - Use the verified board, panel, rationale, Apply result, and comment footage
-  in the order below. Preserve the initial 87/100 shot and the later 93/100
+  in the order below. Preserve the initial 87/100 shot and the later 100/100
   re-run as separate moments in the same workflow.
 - Keep the DEMO-7 shot tied to the 2026-12-07 recording: its due date is
   2026-12-08, so the narration says "due tomorrow."
@@ -87,7 +87,7 @@ comment. The Payments lead remains assigned."
 ### 2:05–2:20 — Board/list after Apply
 
 **Shot:** Return to the board or list to show DEMO-1 at Highest. Show the
-confirmed fields and a caption from the verified re-run: **93/100; field
+confirmed fields and a caption from the verified re-run: **100/100; field
 proposals unchanged**.
 
 **Narration:** "Back in the list, the outage is now Highest. A re-run scores

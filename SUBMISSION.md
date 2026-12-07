@@ -190,7 +190,7 @@ create their own issues using the setup below.
   payment." It also cites being blocked by DEMO-7 (+12), the regression
   comment, and the summary's live-impact signal. Resolved duplicate DEMO-2
   is ignored. Apply was verified: fields updated and the summary comment
-  posted. A re-run scored 93/100 with idempotent field proposals; the score
+  posted. A re-run scored 100/100 with idempotent field proposals; the score
   changed as the issue context changed.
 - **DEMO-3:** the summary's security-risk signal is cited, but the available
   evidence is insufficient to raise priority. The Identity and Payments

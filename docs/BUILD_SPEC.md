@@ -237,7 +237,7 @@ Live panel capture: app **2.2.0**, **2026-12-07 20:58 CST**,
   incident/blocked/regression/component-payments/triaged; current Payments
   component lead stays. Blocked by DEMO-7 (+12); resolved duplicate DEMO-2
   ignored. Apply verified with updated fields and a posted summary comment;
-  re-run 93/100 with idempotent field proposals.
+  re-run 100/100 with idempotent field proposals.
 - DEMO-3 auth bypass: 45/100, Medium → Medium, low confidence. Adds
   component-identity/triaged; proposes the Identity component lead for the
   unassigned issue. Security-risk evidence is insufficient to raise priority.

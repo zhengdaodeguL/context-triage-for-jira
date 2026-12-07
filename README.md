@@ -100,7 +100,7 @@ customers attempting checkout are receiving error 500 and cannot access
 payment."), being blocked by DEMO-7 (+12), the regression comment, and the
 summary's live-impact signal. The resolved duplicate DEMO-2 is ignored.
 Apply was verified: fields updated and summary comment posted. A re-run
-scored **93/100** with idempotent field proposals after the context changed.
+scored **100/100** with idempotent field proposals after the context changed.
 
 DEMO-3 cites the summary's security-risk signal but lacks enough evidence
 to raise priority; the Identity and Payments component leads are the same
