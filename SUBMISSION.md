@@ -1,0 +1,203 @@
+# Devpost Submission Draft — Context Triage for Jira
+
+> Draft for the entrant to paste into Devpost after review. Replace bracketed
+> placeholders (installation link, video URL) at submission time.
+
+## Project name
+
+Context Triage for Jira
+
+## Tagline
+
+Triage that reads the whole thread: cited priority, label, and assignee
+proposals from linked issues, comments, and Confluence — applied only after a
+human confirms.
+
+## Category
+
+- **Primary category: Apps for Software Teams**
+- **Bonus categories entered:**
+  - Best app with Atlassian MCP
+  - Best Agents Rovo
+
+## Inspiration
+
+Every Jira backlog has the same quiet failure: an issue that looks minor in
+isolation is actually blocking three others, or a "Medium" bug is quietly a
+production outage confirmed in the comments. Triage decisions are usually made
+from the title alone because reading the linked issues, the comment thread, the
+related duplicates, and the runbook in Confluence takes minutes nobody has.
+
+Context Triage reads that connected context for you and turns it into a
+proposal you can audit: a priority with a score breakdown, labels, and an
+assignee — every claim cited to the exact comment, link, field, or page it
+came from. Nothing changes until a human ticks the boxes and clicks Apply.
+
+## What it does
+
+Context Triage is an Atlassian Forge app with three surfaces sharing one
+triage engine:
+
+1. **Jira issue panel (UI Kit).** Open any issue and the panel shows:
+   - a context summary (open links, blockers, recent comments, related
+     issues, Confluence hits);
+   - a proposal card: priority (current → proposed, with a 0–100 score),
+     labels to add, and a ranked assignee proposal;
+   - the full rationale: every scoring signal with its weight and a citation
+     (comment id + author, linked issue key, field value, Confluence page);
+   - a confidence level based on how much evidence fired.
+   The user selects which changes to accept, optionally posts the triage
+   summary as a comment, and clicks Apply. The app writes only the confirmed
+   fields and re-reads the issue to verify the result.
+
+2. **Rovo agent ("Context Triage").** Ask Rovo "Triage DEMO-1" or "Why is
+   PROJ-123 urgent?" The agent fetches the same connected context, computes
+   the same proposal, and explains it with citations. The agent is read-only
+   by design: it presents the proposal and directs the user to the panel to
+   confirm. It never claims to have changed an issue.
+
+3. **MCP server (Atlassian MCP bonus).** The app exposes a native Forge
+   `rovo:mcp` server with three tools — `get-issue-context`, `triage-issue`,
+   and `find-related-issues` — so any MCP-compatible client (including Rovo
+   and external agent tooling) can pull the same context and proposals.
+
+The triage engine is deterministic, testable code — not a black box. It
+scores an issue from a type-based base score plus cited signals: outage /
+security / crash / payments / performance keywords, blocker links, due-date
+pressure, staleness, votes and watchers, comment velocity, likely duplicates
+(shared keywords with open issues), and unassigned high-severity work. Labels
+are proposed from fired signals (capped, never removing existing labels).
+Assignees are ranked from component leads, owners of related Done issues, and
+recent commenters. Every signal must cite its source or it does not count.
+
+## How we built it
+
+- **Atlassian Forge** (Node.js 24 runtime): `jira:issuePanel` with UI Kit
+  (native rendering), `rovo:agent` with three read-only `action` modules,
+  and a `rovo:mcp` server reusing the same actions as MCP tools.
+- **Jira REST API v3** via Forge `api.asUser()`: issue fields, links, votes,
+  watchers, comments (ADF converted to text), bounded same-project related
+  search (JQL), component leads, and confirmed writes with read-back
+  verification.
+- **Confluence search** via CQL (`requestConfluence`) for related runbooks
+  and docs, treated as best-effort: if Confluence is unavailable the panel
+  says so and lowers confidence instead of failing.
+- **Pure triage core** (`src/core/`) with zero Forge imports: normalization,
+  signal extraction, label proposal, assignee ranking, and the scoring
+  engine. It is covered by unit tests (`node --test`) and four built-in demo
+  scenarios (DEMO-1…DEMO-4) so the logic can be exercised without a live
+  Jira site.
+- **No external LLM calls and no API keys.** The app is fully functional with
+  platform features only; the Rovo agent's reasoning runs on Atlassian's
+  platform, and the scoring engine is local deterministic code.
+
+## How it meets the Codegeist Forge requirement
+
+The entire app runs on Atlassian Forge: the UI is a Forge UI Kit issue panel,
+the backend is Forge functions and resolvers, the agent is a Forge Rovo
+agent, and the MCP server is a native Forge `rovo:mcp` module. It was built
+from scratch during the Codegeist 2026 event period for this submission. All
+data access goes through Forge's product APIs (`requestJira`,
+`requestConfluence`) under the installing user's permissions, with the
+minimum scopes declared in the manifest.
+
+## Challenges we ran into
+
+- **Citations or it didn't happen.** Early scoring drafts produced plausible
+  numbers with no provenance. We rebuilt the engine so every point of score
+  must cite a concrete source (a comment, a link, a field, a page), which
+  made the proposals auditable and the unit tests meaningful.
+- **Read-only agent, human-confirmed writes.** Rovo agents invoked from
+  automation cannot call non-GET actions, and more importantly we did not
+  want an agent silently reprioritizing a backlog. All actions are GET
+  proposals; the only write path is the panel's explicit confirmation, with
+  read-back verification.
+- **Graceful degradation.** Confluence search, related-issue search, and
+  comments can each fail independently (permissions, product mix). The
+  context builder records unavailable sources and the UI surfaces them
+  instead of erroring out.
+- **ADF everywhere.** Jira descriptions and comments arrive as Atlassian
+  Document Format; keyword signals need faithful plain text, including
+  lists and mentions, so we wrote a small ADF-to-text converter with tests.
+
+## Accomplishments we're proud of
+
+- A triage proposal a team lead can verify in ten seconds: score breakdown,
+  cited evidence, confidence, and one-click confirmed apply with read-back
+  verification.
+- Three first-class surfaces (panel, Rovo agent, MCP server) sharing one
+  tested engine instead of three divergent implementations.
+- Demo mode: four realistic scenarios (production outage, auth bypass,
+  stale cosmetic task, blocked migration) that run the full engine with no
+  Jira data required — judges can evaluate the logic immediately.
+- Zero secrets, zero external services, zero LLM keys: install and go.
+
+## What we learned
+
+- Connected context beats title-only triage: blockers, comment velocity, and
+  related Done work changed the correct priority in most of our test
+  scenarios.
+- Deterministic, cited scoring is a better fit for triage than a generative
+  guess: it is reproducible, unit-testable, and explainable to the person
+  accountable for the backlog.
+- Designing for partial context (missing Confluence, restricted comments)
+  from the start made the app robust across real-world site configurations.
+
+## What's next for Context Triage
+
+- Bulk triage view for backlog grooming (propose across a filter, confirm in
+  batch).
+- Team-configurable signal weights and label taxonomies per project.
+- Optional Forge LLM summarization of long comment threads, behind the same
+  citation rules.
+- Duplicate-merge suggestions that link instead of just labeling.
+
+## Built with
+
+- Atlassian Forge (UI Kit, resolvers, Rovo agents, Forge MCP)
+- Jira REST API v3, Confluence REST API (CQL search)
+- JavaScript (Node.js 24), React (UI Kit)
+- node:test for unit tests
+
+## Testing instructions for judges
+
+1. **Install:** open the installation link [INSERT INSTALLATION LINK] and
+   install Context Triage on a Jira Cloud site (a free Atlassian developer
+   site works). Grant the requested scopes (Jira read/write, Confluence
+   search/read).
+2. **Fastest path — demo mode (no data setup):** open any Jira issue, open
+   the **Context Triage** panel, and pick a demo scenario from the dropdown:
+   - **DEMO-1 "Checkout returns 500 for all customers"** → expect Highest
+     priority, labels including `incident` and `payments`, assignee proposal
+     "Priya Payments Lead", rationale citing the outage comment, blocker
+     link to DEMO-4, votes/watchers, and the Confluence runbook.
+   - **DEMO-2 "Possible auth bypass in password reset"** → expect High
+     priority with `security` and `needs-owner` labels and assignee proposal
+     "Iris Identity Lead".
+   - **DEMO-3 "Update onboarding email copy"** → expect Low/Lowest with a
+     `stale` label (45 days untouched, cosmetic).
+   - **DEMO-4 "Migrate billing webhooks"** → expect `blocked` (blocked by
+     DEMO-1) and due-date pressure (due in 24h).
+   Demo mode disables Apply — it never touches real issues.
+3. **Live path:** on a real issue, review the proposal, tick the changes you
+   accept (priority / labels / assignee / post summary comment), click
+   **Apply selected changes**, and confirm the verified result matches the
+   issue fields. Try it on a bug whose comments mention an outage, or an
+   issue blocked by an open issue, to see the corresponding signals fire.
+4. **Rovo agent:** in Rovo chat, invoke the **Context Triage** agent and ask
+   "Triage DEMO-1" or "Why is DEMO-2 urgent?" The agent returns the proposal
+   with citations and directs you to the panel to apply.
+5. **MCP server:** connect an MCP client to the app's Forge MCP endpoint
+   [INSERT MCP ENDPOINT, e.g. https://mcp.atlassian.com/forge/<appId>] and
+   call `get-issue-context`, `triage-issue`, and `find-related-issues` with
+   `{"issueKey": "DEMO-1"}`.
+6. **Local verification (optional):** clone the repository, run
+   `npm install`, `npm test` (unit tests for the triage engine), and
+   `npm run demo` (prints the four scenario proposals). `forge lint`
+   validates the manifest and modules.
+
+## Links
+
+- Installation link: [INSERT]
+- Demo video (<5 min, YouTube): [INSERT]
+- Source repository: [INSERT]
