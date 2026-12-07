@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "demo": "node scripts/demo.mjs",
-    "lint": "forge lint"
+    "lint": "forge lint",
+    "lint:local": "node scripts/forge-lint-local.mjs"
   },
   "dependencies": {
     "@forge/api": "^4.0.0",

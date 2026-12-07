@@ -93,7 +93,8 @@ Requires Node.js 20+ (developed on Node 24).
 npm install
 npm test        # unit tests for the triage engine (node:test)
 npm run demo    # print the four demo scenario proposals
-npm run lint    # forge lint — manifest and module validation
+npm run lint    # forge lint — manifest and module validation (needs forge login)
+npm run lint:local  # same client-side Forge linters, offline, no login
 ```
 
 ## Deploy to Atlassian Forge
