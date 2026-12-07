@@ -71,19 +71,25 @@ shown. Agent/MCP actions are GET-only proposals.
 best-effort: failures are recorded in `sourcesUnavailable`, surfaced in the
 UI, and reflected in lower confidence instead of an error page.
 
-## Demo mode
+## Live demo project
 
-Four built-in scenarios run the full engine without Jira data (panel dropdown
-or MCP/Rovo with `DEMO-1`…`DEMO-4`):
+The panel, Rovo agent, and MCP tools load real Jira context for the live DEMO
+project issues below. Open each issue in the Context Triage panel, or pass its
+key to Rovo/MCP:
 
 | Scenario | Expect |
 |---|---|
 | DEMO-1 Checkout returns 500 | Highest; `incident`, `payments`; assignee Priya (Payments lead) |
-| DEMO-2 Possible auth bypass | High; `security`, `needs-owner`; assignee Iris (Identity lead) |
-| DEMO-3 Onboarding copy typo | Low/Lowest; `stale` |
-| DEMO-4 Billing webhook migration | `blocked`; due-date pressure |
+| DEMO-3 Possible auth bypass | High; `security`, `needs-owner`; assignee Iris (Identity lead) |
+| DEMO-5 Onboarding copy typo | Low/Lowest; `stale` |
+| DEMO-7 Billing webhook migration | `blocked`; due-date pressure |
 
-Demo mode never writes to real issues.
+Apply writes to these real issues only after a human reviews and confirms the
+selected changes. Rovo and MCP remain read-only.
+
+For local/offline exploration, `npm run demo` runs the four bundled fixtures
+without Jira access. Those fixtures are used only by the local script and unit
+tests; the deployed panel has no demo selector.
 
 ## Local development (no Atlassian account needed)
 
@@ -91,8 +97,8 @@ Requires Node.js 20+ (developed on Node 24).
 
 ```bash
 npm install
-npm test        # unit tests for the triage engine (node:test)
-npm run demo    # print the four demo scenario proposals
+npm test        # triage engine and live-path regression tests (node:test)
+npm run demo    # print the four bundled fixture proposals locally/offline
 npm run lint    # forge lint — manifest and module validation (needs forge login)
 npm run lint:local  # same client-side Forge linters, offline, no login
 ```

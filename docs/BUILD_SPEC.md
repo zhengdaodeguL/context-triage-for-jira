@@ -7,8 +7,8 @@ cited rationale. Human-in-the-loop: nothing changes until a human confirms in th
 
 Surfaces (all sharing one core triage engine):
 1. `jira:issuePanel` (UI Kit) — shows context summary, proposal, rationale with
-   citations, and an explicit "Apply" confirmation flow. Includes a demo mode
-   powered by fixtures so judges can evaluate without seed data.
+   citations, and an explicit "Apply" confirmation flow. Always loads live
+   Jira context, including real DEMO project issues; there is no demo selector.
 2. `rovo:agent` — conversational triage assistant. Its actions are read-only
    (GET): it proposes, never applies. It directs users to the panel to confirm.
 3. `rovo:mcp` — exposes the same three actions as MCP tools for Rovo Studio
@@ -40,14 +40,15 @@ src/
     triage.js        # score -> priority/labels/assignee/confidence/rationale
     labels.js        # label rules
     assignee.js      # assignee candidate scoring
-    fixtures.js      # demo scenarios (context objects, pre-normalized)
+    fixtures.js      # offline demo and unit-test scenarios (pre-normalized)
     index.js         # public exports: triageIssue(context), listDemoScenarios()
   jira/
     client.js        # @forge/api wrappers: getIssue, getComments, searchIssues, getComponentLeads, applyChanges, addComment
     confluence.js    # CQL search for related pages (best-effort)
     context.js       # buildContext(issueKey) assembling TriageContext from APIs
   resolvers/
-    index.js         # @forge/resolver: getTriage, applyTriage, getDemoScenarios
+    index.js         # @forge/resolver: getTriage, applyTriage
+    triage-helpers.js # live context loading and key validation, no Forge imports
   actions/
     index.js         # action handlers: getIssueContext, triageIssueAction, findRelatedIssues
   frontend/
@@ -59,6 +60,7 @@ test/
   signals.test.js
   assignee.test.js
   labels.test.js
+  live-path.test.js
 docs/
   BUILD_SPEC.md      # this file
 ```
@@ -157,14 +159,21 @@ citations (component name, related issue keys, comment ids).
   (the confirming human's permissions govern). Throw errors with Jira status codes.
 
 ## Resolver contract (src/resolvers/index.js)
-- `getTriage({issueKey, demoScenarioId})` → { context, proposal }.
-  issueKey defaults to context.extension.issue.key. If demoScenarioId given or
-  issueKey starts with `DEMO-`, use fixtures (no API calls).
-- `applyTriage({issueKey, proposal, postComment})` → re-fetches issue, applies
-  only the diffs in proposal, optionally posts a triage comment summarizing
-  rationale, returns { applied: {...}, verified: issueSnapshot }.
-  Refuse demo issues (key starts with DEMO-) with a clear error.
-- `getDemoScenarios()` → [{id, title, blurb}] from fixtures.
+- `getTriage({issueKey})` → { context, proposal }.
+  Resolve the key from `payload.issueKey ?? context.extension.issue.key`,
+  validate a non-empty string, and always call `buildContext(key)` for live
+  Jira context. `loadTriage` exposes this behavior with an injectable context
+  builder; the resolver entry point supplies the live builder by default.
+- `applyTriage({issueKey, selection, postComment})` → re-fetches issue,
+  recomputes the proposal, applies only the selected diffs, optionally posts a
+  triage comment summarizing rationale, returns
+  { applied: {...}, verified: issueSnapshot }.
+  `assertApplyAllowed` validates a non-empty string and accepts any real issue
+  key, including `DEMO-*`. Done issues remain protected; selected changes
+  require human confirmation and read-back verification.
+
+Fixtures are used only by `scripts/demo.mjs` and unit tests; deployed resolvers
+never serve them.
 
 ## Action contract (src/actions/index.js)
 Handlers receive the action inputs object; return JSON-serializable objects
@@ -173,7 +182,8 @@ Handlers receive the action inputs object; return JSON-serializable objects
 - `triageIssueAction({issueKey})` → Proposal plus a `nextStep` string telling the
   agent to direct the user to the Context Triage panel to confirm.
 - `findRelatedIssues({issueKey})` → { relatedIssues, confluencePages }.
-Support `DEMO-` keys via fixtures so agents can be demoed without seed data.
+All actions use `contextForIssue(issueKey, buildContextFn = buildContext)` to
+validate a non-empty string and load live context, including `DEMO-*` keys.
 
 ## Manifest (manifest.yml)
 Modules:
@@ -183,8 +193,8 @@ Modules:
   prompt: triage assistant; always fetch context first; present priority/labels/
   assignee proposal with citations; never claim to have applied changes; direct
   user to the panel to confirm; if data is missing say what is missing.
-  conversationStarters: "Triage this issue", "Why is this issue urgent?",
-  "Find issues related to DEMO-1". actions: the three action keys.
+  conversationStarters: "Triage DEMO-1", "Why is DEMO-3 urgent?",
+  "Find issues related to DEMO-7". actions: the three action keys.
 - rovo:mcp `context-triage-mcp`, name "Context Triage MCP", tools: same three actions.
 - action modules (GET): get-issue-context (input issueKey string required),
   triage-issue (issueKey), find-related-issues (issueKey). Each with `name`,
@@ -202,7 +212,8 @@ documented as replace-after-register), rovo: {tag: triage, description, keywords
 
 ## Frontend (src/frontend/index.jsx)
 UI Kit (@forge/react, ForgeReconciler, invoke from @forge/bridge):
-- On mount: invoke getTriage for current issue. Loading / error states.
+- On mount and refresh: invoke getTriage with `{}` for the current live issue.
+  Loading / error states and Retry preserve the existing confirmation flow.
 - Sections: Context summary (linked open/blockers, recent comments, related
   open, Confluence hits, unavailable sources note); Proposal card (priority
   current → proposed with score, labels added as lozenges, assignee proposal
@@ -211,12 +222,25 @@ UI Kit (@forge/react, ForgeReconciler, invoke from @forge/bridge):
 - Confirmation flow: checkboxes for priority/labels/assignee (pre-checked only
   when changed), optional "post triage comment" checkbox, Apply button disabled
   until at least one change selected; after apply show verified result.
-- Demo mode: a Select of demo scenarios; choosing one re-runs getTriage with
-  demoScenarioId and disables Apply with an explanatory note.
+- No demo selector or fixture mode. Real `DEMO-*` issues have the same Apply
+  availability as other issues, subject to loading, selection, and Done guards.
 - Keep components small; no external CSS; use UI Kit primitives only
   (Text, Heading, Box, Inline, Stack, Button, Checkbox, Lozenge, Badge, SectionMessage).
 
+## Live demo project
+
+The deployed panel, Rovo agent, and MCP tools load real Jira issues:
+
+- DEMO-1 checkout outage → Highest, incident/payments, Priya (Payments lead).
+- DEMO-3 auth bypass → High, security/needs-owner, Iris (Identity lead).
+- DEMO-5 stale cosmetic work → Low/Lowest, stale.
+- DEMO-7 migration blocked by DEMO-1 → blocked and due-date pressure.
+
+Apply writes to these issues only after human confirmation.
+
 ## Fixtures (src/core/fixtures.js)
+Used only by the offline `scripts/demo.mjs` (`npm run demo`) and unit tests.
+Their keys are local fixture identifiers, separate from the live demo project.
 Four scenarios with fixed `now` for determinism:
 1. DEMO-1 "Checkout returns 500 for all customers" — Bug, outage+payment
    keywords, blocks DEMO-4, recent comments, component Payments with lead.
@@ -236,6 +260,12 @@ Each fixture: full TriageContext. Export listDemoScenarios + getDemoContext(id).
 - assignee.test.js: component lead wins; weak signal proposes null; current
   assignee top → no change proposed.
 - labels.test.js: never removes existing labels; addition cap respected.
+- live-path.test.js: actions load live context for DEMO and ordinary Jira keys;
+  resolvers score live context and resolve keys from payload or panel context;
+  Apply accepts DEMO keys; invalid keys fail before fetching; source guards
+  prevent fixture serving and DEMO-prefix checks in deployed paths. Tests import
+  resolver helpers without Forge; the entry point exports the same helpers with
+  the live context builder wired in.
 package.json scripts: "test": "node --test test/", "demo": "node scripts/demo.mjs",
 "lint": "forge lint".
 
@@ -243,5 +273,5 @@ package.json scripts: "test": "node --test test/", "demo": "node scripts/demo.mj
 README.md (overview, Mermaid architecture, local dev: npm install, npm test,
 npm run demo, forge lint; deploy: forge register/create app id, forge deploy,
 forge install, share installation link; env vars: none required; how the Forge
-requirement is met; demo mode explanation; security/privacy notes).
+requirement is met; live demo project and offline fixtures; security/privacy notes).
 SUBMISSION.md (Devpost draft). VIDEO_SCRIPT.md (<5 min, shot list, narration).

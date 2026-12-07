@@ -21,12 +21,11 @@ modules:
         Explain score drivers in plain language.
         You are read-only and must never claim to have changed an issue.
         Tell the user to open the Context Triage panel on the issue to review and confirm changes.
-        If the user gives a DEMO- key, use it as-is for demo data.
         If context sources are unavailable, say which ones and lower your confidence accordingly.
       conversationStarters:
         - Triage DEMO-1
-        - Why is DEMO-2 urgent?
-        - Find issues related to DEMO-4
+        - Why is DEMO-3 urgent?
+        - Find issues related to DEMO-7
       actions:
         - get-issue-context
         - triage-issue
@@ -46,14 +45,13 @@ modules:
       description: >
         Fetch connected context for a Jira issue: fields, links, recent
         comments, related issues, and related Confluence pages. Call this before
-        triaging. Accepts real issue keys (e.g. PROJ-123) and demo keys
-        DEMO-1..DEMO-4.
+        triaging. Accepts real Jira issue keys (e.g. PROJ-123).
       inputs:
         issueKey:
           title: Issue key
           type: string
           required: true
-          description: The Jira issue key, for example PROJ-123 or DEMO-1.
+          description: The Jira issue key, for example PROJ-123.
     - key: triage-issue
       name: Triage issue
       function: triageIssueFn
@@ -68,7 +66,7 @@ modules:
           title: Issue key
           type: string
           required: true
-          description: The Jira issue key, for example PROJ-123 or DEMO-1.
+          description: The Jira issue key, for example PROJ-123.
     - key: find-related-issues
       name: Find related issues
       function: findRelatedIssuesFn
@@ -81,7 +79,7 @@ modules:
           title: Issue key
           type: string
           required: true
-          description: The Jira issue key, for example PROJ-123 or DEMO-1.
+          description: The Jira issue key, for example PROJ-123.
   function:
     - key: resolver
       handler: resolvers/index.handler

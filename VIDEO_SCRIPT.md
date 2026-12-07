@@ -61,21 +61,21 @@ I accept, optionally post the triage summary as a comment, and apply. The
 app writes only those fields, then re-reads the issue to verify — what you
 see is the verified result, not a hope."
 
-### 2:40–3:20 — Demo scenarios (DEMO-2, DEMO-3, DEMO-4 quick cuts)
+### 2:40–3:20 — Live demo issues (DEMO-3, DEMO-5, DEMO-7 quick cuts)
 
-**Shot:** In the panel's demo dropdown, switch to DEMO-2 (auth bypass →
-High, `security`, assignee Iris), then DEMO-3 (stale cosmetic → Low,
-`stale`), then DEMO-4 (blocked + due tomorrow). ~12 seconds each.
+**Shot:** Open the live DEMO-3 issue and its Context Triage panel (auth bypass
+→ High, `security`, `needs-owner`, assignee Iris), then DEMO-5 (stale cosmetic
+→ Low/Lowest, `stale`), then DEMO-7 (blocked + due tomorrow). ~12 seconds each.
 
-**Narration:** "Four built-in demo scenarios exercise the same engine with
-no setup: a possible auth bypass scores High with a security label; a
-45-day-old cosmetic task drops to Low as stale; a migration blocked by the
-outage issue is flagged blocked with due-date pressure. Judges can run these
-in seconds."
+**Narration:** "These live Jira issues exercise the same engine: a possible
+auth bypass scores High with a security label; a 45-day-old cosmetic task
+drops to Low as stale; a migration blocked by the
+outage issue is flagged blocked with due-date pressure. Each panel loads real
+Jira context, and changes still require human confirmation."
 
 ### 3:20–4:00 — Rovo agent
 
-**Shot:** Rovo chat. Invoke Context Triage agent: "Why is DEMO-2 urgent?"
+**Shot:** Rovo chat. Invoke Context Triage agent: "Why is DEMO-3 urgent?"
 Show the cited answer ending with the direction to the panel.
 
 **Narration:** "The same engine powers a Rovo agent. Ask why an issue is

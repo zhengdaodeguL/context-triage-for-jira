@@ -1,30 +1,22 @@
 import Resolver from '@forge/resolver';
-import { getDemoContext, listDemoScenarios, triageIssue } from '../core/index.js';
+import { triageIssue } from '../core/index.js';
 import { buildContext } from '../jira/context.js';
 import { getIssueRaw, applyIssueChanges, addCommentAdf } from '../jira/client.js';
+import { loadTriage as loadTriageWithContext, assertApplyAllowed } from './triage-helpers.js';
 
 const resolver = new Resolver();
 
-function idFromKey(key) {
-  return key.toLowerCase();
+export { assertApplyAllowed };
+
+export async function loadTriage(request = {}, buildContextFn = buildContext) {
+  return loadTriageWithContext(request, buildContextFn);
 }
 
-resolver.define('getTriage', async ({ payload = {}, context }) => {
-  const key = payload.issueKey ?? context?.extension?.issue?.key;
-  let ctx;
-  if (payload.demoScenarioId || (typeof key === 'string' && key.startsWith('DEMO-'))) {
-    ctx = getDemoContext(payload.demoScenarioId ?? idFromKey(key));
-  } else {
-    if (typeof key !== 'string' || !key.trim()) throw new Error('An issue key is required');
-    ctx = await buildContext(key);
-  }
-  return { context: ctx, proposal: triageIssue(ctx) };
-});
+resolver.define('getTriage', (request) => loadTriage(request));
 
 resolver.define('applyTriage', async ({ payload }) => {
   const { issueKey, selection = {}, postComment = false } = payload;
-  if (typeof issueKey !== 'string' || !issueKey.trim()) throw new Error('An issue key is required');
-  if (issueKey.startsWith('DEMO-')) throw new Error('Demo issues are read-only; changes cannot be applied');
+  assertApplyAllowed(issueKey);
 
   const ctx = await buildContext(issueKey);
   const proposal = triageIssue(ctx);
@@ -74,7 +66,5 @@ resolver.define('applyTriage', async ({ payload }) => {
     },
   };
 });
-
-resolver.define('getDemoScenarios', () => listDemoScenarios());
 
 export const handler = resolver.getDefinitions();

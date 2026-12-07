@@ -51,7 +51,7 @@ triage engine:
    fields and re-reads the issue to verify the result.
 
 2. **Rovo agent ("Context Triage").** Ask Rovo "Triage DEMO-1" or "Why is
-   PROJ-123 urgent?" The agent fetches the same connected context, computes
+   DEMO-3 urgent?" The agent fetches the same connected context, computes
    the same proposal, and explains it with citations. The agent is read-only
    by design: it presents the proposal and directs the user to the panel to
    confirm. It never claims to have changed an issue.
@@ -84,9 +84,8 @@ recent commenters. Every signal must cite its source or it does not count.
   says so and lowers confidence instead of failing.
 - **Pure triage core** (`src/core/`) with zero Forge imports: normalization,
   signal extraction, label proposal, assignee ranking, and the scoring
-  engine. It is covered by unit tests (`node --test`) and four built-in demo
-  scenarios (DEMO-1…DEMO-4) so the logic can be exercised without a live
-  Jira site.
+  engine. It is covered by unit tests (`node --test`); `npm run demo` runs
+  four bundled fixtures locally/offline without a live Jira site.
 - **No external LLM calls and no API keys.** The app is fully functional with
   platform features only; the Rovo agent's reasoning runs on Atlassian's
   platform, and the scoring engine is local deterministic code.
@@ -127,9 +126,9 @@ minimum scopes declared in the manifest.
   verification.
 - Three first-class surfaces (panel, Rovo agent, MCP server) sharing one
   tested engine instead of three divergent implementations.
-- Demo mode: four realistic scenarios (production outage, auth bypass,
-  stale cosmetic task, blocked migration) that run the full engine with no
-  Jira data required — judges can evaluate the logic immediately.
+- A live DEMO project with a production outage (DEMO-1), auth bypass (DEMO-3),
+  stale cosmetic task (DEMO-5), and blocked migration (DEMO-7), all using real
+  Jira context across the panel, Rovo, and MCP.
 - Zero secrets, zero external services, zero LLM keys: install and go.
 
 ## What we learned
@@ -165,36 +164,37 @@ minimum scopes declared in the manifest.
    install Context Triage on a Jira Cloud site (a free Atlassian developer
    site works). Grant the requested scopes (Jira read/write, Confluence
    search/read).
-2. **Fastest path — demo mode (no data setup):** open any Jira issue, open
-   the **Context Triage** panel, and pick a demo scenario from the dropdown:
+2. **Live demo project:** on the site with the prepared DEMO project, open
+   each real issue below and its **Context Triage** panel:
    - **DEMO-1 "Checkout returns 500 for all customers"** → expect Highest
      priority, labels including `incident` and `payments`, assignee proposal
      "Priya Payments Lead", rationale citing the outage comment, blocker
-     link to DEMO-4, votes/watchers, and the Confluence runbook.
-   - **DEMO-2 "Possible auth bypass in password reset"** → expect High
+     link to DEMO-7, votes/watchers, and the Confluence runbook.
+   - **DEMO-3 "Possible auth bypass in password reset"** → expect High
      priority with `security` and `needs-owner` labels and assignee proposal
      "Iris Identity Lead".
-   - **DEMO-3 "Update onboarding email copy"** → expect Low/Lowest with a
+   - **DEMO-5 "Update onboarding email copy"** → expect Low/Lowest with a
      `stale` label (45 days untouched, cosmetic).
-   - **DEMO-4 "Migrate billing webhooks"** → expect `blocked` (blocked by
+   - **DEMO-7 "Migrate billing webhooks"** → expect `blocked` (blocked by
      DEMO-1) and due-date pressure (due in 24h).
-   Demo mode disables Apply — it never touches real issues.
-3. **Live path:** on a real issue, review the proposal, tick the changes you
-   accept (priority / labels / assignee / post summary comment), click
-   **Apply selected changes**, and confirm the verified result matches the
-   issue fields. Try it on a bug whose comments mention an outage, or an
-   issue blocked by an open issue, to see the corresponding signals fire.
+   The panel, Rovo, and MCP all load these issues from Jira. Apply writes to
+   real issues only after human confirmation.
+3. **Confirm changes:** on a live DEMO issue or another real issue, review
+   the proposal, tick the changes you accept (priority / labels / assignee /
+   post summary comment), click **Apply**, and confirm the verified result
+   matches the issue fields. Try it on a bug whose comments mention an outage,
+   or an issue blocked by an open issue, to see the corresponding signals fire.
 4. **Rovo agent:** in Rovo chat, invoke the **Context Triage** agent and ask
-   "Triage DEMO-1" or "Why is DEMO-2 urgent?" The agent returns the proposal
+   "Triage DEMO-1" or "Why is DEMO-3 urgent?" The agent returns the proposal
    with citations and directs you to the panel to apply.
 5. **MCP server:** connect an MCP client to the app's Forge MCP endpoint
    [https://mcp.atlassian.com/forge/f98044e1-6748-45a2-b8ed-20e89012f136] and
    call `get-issue-context`, `triage-issue`, and `find-related-issues` with
    `{"issueKey": "DEMO-1"}`.
 6. **Local verification (optional):** clone the repository, run
-   `npm install`, `npm test` (unit tests for the triage engine), and
-   `npm run demo` (prints the four scenario proposals). `forge lint`
-   validates the manifest and modules.
+   `npm install`, `npm test` (triage engine and live-path regression tests),
+   and `npm run demo` (prints four bundled fixture proposals locally/offline).
+   `forge lint` validates the manifest and modules.
 
 ## Links
 

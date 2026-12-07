@@ -1,15 +1,11 @@
-import { getDemoContext, triageIssue } from '../core/index.js';
+import { triageIssue } from '../core/index.js';
 import { buildContext } from '../jira/context.js';
 
-function idFromKey(key) {
-  return key.toLowerCase();
-}
-
-async function contextForIssue(issueKey) {
+export async function contextForIssue(issueKey, buildContextFn = buildContext) {
   if (typeof issueKey !== 'string' || !issueKey.trim()) {
     throw new Error('issueKey must be a non-empty string');
   }
-  return issueKey.startsWith('DEMO-') ? getDemoContext(idFromKey(issueKey)) : buildContext(issueKey);
+  return buildContextFn(issueKey);
 }
 
 export async function getIssueContext({ issueKey } = {}) {

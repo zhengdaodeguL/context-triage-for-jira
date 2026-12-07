@@ -6,12 +6,10 @@ import ForgeReconciler, {
   Checkbox,
   Heading,
   Inline,
-  Label,
   List,
   ListItem,
   Lozenge,
   SectionMessage,
-  Select,
   Spinner,
   Stack,
   Text,
@@ -179,9 +177,6 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [data, setData] = useState(null);
-  const [demoScenarios, setDemoScenarios] = useState([]);
-  const [demoError, setDemoError] = useState(null);
-  const [selectedDemo, setSelectedDemo] = useState(null);
   const [selection, setSelection] = useState({ priority: false, labels: false, assignee: false, postComment: true });
   const [applying, setApplying] = useState(false);
   const [applyError, setApplyError] = useState(null);
@@ -189,8 +184,8 @@ function App() {
   const triageRequest = useRef(0);
   const applyInFlight = useRef(false);
 
-  const loadTriage = useCallback(async (demoScenarioId = null, keepAppliedResult = false) => {
-    // Only the most recent request may update the panel after a scenario switch.
+  const loadTriage = useCallback(async (keepAppliedResult = false) => {
+    // Only the most recent request may update the panel.
     const request = ++triageRequest.current;
     setLoading(true);
     setError(null);
@@ -199,7 +194,7 @@ function App() {
     if (!keepAppliedResult) setAppliedResult(null);
 
     try {
-      const result = await invoke('getTriage', demoScenarioId ? { demoScenarioId } : {});
+      const result = await invoke('getTriage', {});
       if (request !== triageRequest.current) return;
       setSelection({ ...changedFields(result.proposal), postComment: true });
       setData(result);
@@ -213,28 +208,14 @@ function App() {
   }, []);
 
   useEffect(() => {
-    let active = true;
-    invoke('getDemoScenarios')
-      .then((scenarios) => { if (active) setDemoScenarios(scenarios); })
-      .catch((cause) => {
-        if (active) setDemoError(errorMessage(cause, 'Unable to load demo scenarios.'));
-      });
     loadTriage();
     return () => {
-      active = false;
       triageRequest.current += 1;
     };
   }, [loadTriage]);
 
-  const isDemo = selectedDemo !== null || Boolean(data?.context.issue.key.startsWith('DEMO-'));
   const isDone = data?.context.issue.statusCategory === 'done';
   const noChanges = data && !Object.values(changedFields(data.proposal)).some(Boolean);
-
-  function selectDemo(option) {
-    if (applyInFlight.current) return;
-    setSelectedDemo(option ?? null);
-    loadTriage(option?.value);
-  }
 
   function changeSelection(field, checked) {
     if (applyInFlight.current) return;
@@ -242,7 +223,7 @@ function App() {
   }
 
   async function applyTriage() {
-    if (applyInFlight.current || loading || !data || isDemo || isDone) return;
+    if (applyInFlight.current || loading || !data || isDone) return;
     const changes = changedFields(data.proposal);
     const hasSelection = selection.postComment
       || Object.keys(changes).some((field) => changes[field] && selection[field]);
@@ -263,7 +244,7 @@ function App() {
       if (request !== triageRequest.current) return;
       setAppliedResult(result);
       // Refresh errors are shown separately so a successful write stays visible.
-      await loadTriage(null, true);
+      await loadTriage(true);
     } catch (cause) {
       if (request === triageRequest.current) {
         setApplyError(errorMessage(cause, 'Unable to apply triage. Please try again.'));
@@ -288,30 +269,6 @@ function App() {
         {data && <Text color="color.text.subtle">{data.context.issue.key}</Text>}
       </Stack>
 
-      <Stack space="space.050">
-        <Label labelFor="triage-demo-scenario">Demo scenario (optional)</Label>
-        <Select
-          inputId="triage-demo-scenario"
-          name="demoScenario"
-          options={demoScenarios.map((scenario) => ({ label: scenario.title, value: scenario.id }))}
-          value={selectedDemo}
-          onChange={selectDemo}
-          placeholder="Live issue · select a demo to explore"
-          isClearable
-          isDisabled={applying}
-        />
-      </Stack>
-      {demoError && (
-        <SectionMessage appearance="warning" title="Demo scenarios unavailable">
-          <Text>{demoError}</Text>
-        </SectionMessage>
-      )}
-      {isDemo && (
-        <SectionMessage appearance="info" title="Demo mode">
-          <Text>This proposal uses demo data. Apply is disabled. Clear the demo selection to return to the live issue.</Text>
-        </SectionMessage>
-      )}
-
       {appliedResult && (
         <SectionMessage appearance="success" title="Triage applied and verified">
           <Stack space="space.050">
@@ -334,7 +291,7 @@ function App() {
           <SectionMessage appearance="error" title={appliedResult ? 'Unable to refresh triage' : 'Unable to load triage'}>
             <Text>{error}</Text>
           </SectionMessage>
-          <Button onClick={() => loadTriage(selectedDemo?.value, Boolean(appliedResult))}>Retry</Button>
+          <Button onClick={() => loadTriage(Boolean(appliedResult))}>Retry</Button>
         </Stack>
       )}
       {!loading && data && (
@@ -347,8 +304,7 @@ function App() {
               <Text>This issue already matches the triage proposal.</Text>
             </SectionMessage>
           )}
-          {isDemo && !isDone && <Button appearance="primary" isDisabled>Apply</Button>}
-          {!isDemo && !isDone && (
+          {!isDone && (
             <ApplySection
               proposal={data.proposal}
               selection={selection}
