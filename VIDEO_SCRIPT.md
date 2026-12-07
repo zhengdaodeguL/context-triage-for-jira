@@ -4,15 +4,16 @@ Target length: **4:40 including cards**, narration at approximately **150
 words per minute** with pauses for reading. Record in 1080p; use English
 narration and captions. Zoom the browser to 110–125% for panel readability.
 
-Panel evidence: **2.2.0**, **contexttriage.atlassian.net**, captured
-**2026-12-07 20:58 CST**. Scores below are the verified live values at capture.
-The opening proposal precedes Apply; the later re-run scores 100/100.
+Panel evidence: **2.3.0**, **contexttriage.atlassian.net**, captured
+**2026-12-07 21:20 CST**. Scores below are the verified live values at capture.
+The opening proposal and the re-run both score 100/100; the re-run reports
+"already matches the proposal".
 
 ## Capture preparation
 
 - Use the verified board, panel, rationale, Apply result, and comment footage
-  in the order below. Preserve the initial 87/100 shot and the later 100/100
-  re-run as separate moments in the same workflow.
+  in the order below. Show the initial 100/100 proposal and the later 100/100
+  re-run with "already matches the proposal" as separate workflow moments.
 - Keep the DEMO-7 shot tied to the 2026-12-07 recording: its due date is
   2026-12-08, so the narration says "due tomorrow."
 - Confluence returned zero hits on all four issues. Show the actual no-match
@@ -24,7 +25,7 @@ The opening proposal precedes Apply; the later re-run scores 100/100.
   verification**. Record its narration only once OAuth and the displayed
   calls succeed; use the actual responses, whose scores may reflect later
   context. Keep consent codes, tokens, and credentials out of the frame.
-- Terminal ready with the 42/42 test result. Close notifications and hide
+- Terminal ready with the 60/60 test result. Close notifications and hide
   the bookmarks bar.
 
 ## Shot list and English narration
@@ -32,24 +33,24 @@ The opening proposal precedes Apply; the later re-run scores 100/100.
 ### 0:00–0:20 — Board
 
 **Shot:** Jira board before Apply. Open with a two-second title overlay:
-"Context Triage for Jira — Codegeist 2026 · v2.2.0". Move to DEMO-1.
+"Context Triage for Jira — Codegeist 2026 · v2.3.0". Move to DEMO-1.
 
 **Narration:** "A Medium issue can hide a production outage. The evidence
 is scattered across comments, dependencies, and related work. Context Triage
 gathers that context, proposes a priority, labels, and an owner, and shows
 the evidence before a person decides what to apply."
 
-### 0:20–0:55 — DEMO-1 panel: 87/100
+### 0:20–0:55 — DEMO-1 panel: 100/100
 
 **Shot:** Open DEMO-1, "Checkout returns 500 for all customers", then its
-Context Triage panel. Hold on **87/100**, **Medium → Highest**, **high
+Context Triage panel. Hold on **100/100**, **Medium → Highest**, **high
 confidence**. Show added labels `incident`, `blocked`, `regression`,
 `component-payments`, `triaged`; existing labels are `backend`, `checkout`,
-`payments`. Ownership stays with the current Payments component lead;
+`payments`. Ownership stays with 刘亦达, the current Payments component lead;
 candidate score **42**, including the **+30** component-lead signal.
 
 **Narration:** "Checkout is failing for all customers, but this issue is
-still Medium. The live proposal scores eighty-seven out of one hundred and
+still Medium. The live proposal scores one hundred out of one hundred and
 recommends Highest, with high confidence. It adds incident, blocked,
 regression, component-payments, and triaged, preserving the existing labels.
 The current assignee stays: the Payments component lead. Component ownership
@@ -58,20 +59,22 @@ urgency score."
 
 ### 0:55–1:40 — Rationale citations
 
-**Shot:** Scroll to the outage comment citation, blocked-by DEMO-7 **+12**,
-regression comment, and summary live-impact signal. Show resolved duplicate
-DEMO-2 ignored. Pause on **Confluence hits: 0** and the message:
+**Shot:** Show the full rationale: **base 40 (Bug)**, **+25 customer-facing
+outage**, **+25 outage comment** (cited), **+12 blocked by DEMO-7**,
+**+10 regression comment**, **+10 recent activity (2 comments/7d)**,
+**+0 Confluence no-match**, **-15 resolved duplicate DEMO-2 ignored**.
+The total is clamped to **100/100**. Pause on **Confluence hits: 0** and the message:
 "No Confluence pages matched this issue in the current search."
 
-**Narration:** "The outage evidence comes from this comment: 'Support
-confirms the outage: all customers attempting checkout are receiving error
-500 and cannot access payment.' Being blocked by DEMO-seven adds twelve
-points. The rationale also cites the regression comment and the summary's
-live impact. The resolved duplicate is ignored. Each signal has a source
-you can inspect. Context gathering also searches Confluence for related
-runbooks. This search found no matching pages, as did the other three issues.
-Missing evidence lowers confidence; the Jira signals here still support a
-high-confidence proposal. There is no runbook citation to show."
+**Narration:** "The Bug base is forty. Customer-facing outage adds twenty-five,
+and this cited comment adds twenty-five: 'Support confirms the outage: all
+customers attempting checkout are receiving error 500 and cannot access
+payment.' Being blocked by DEMO-seven adds twelve. The regression comment
+adds ten, and two comments in seven days add ten for recent activity.
+Confluence contributes zero: no matching pages were found on any of the four
+issues. Ignoring resolved duplicate DEMO-two subtracts fifteen. The total is
+capped at one hundred. Every signal has a source you can inspect, and the
+Jira evidence supports high confidence."
 
 ### 1:40–2:05 — Apply verified
 
@@ -88,44 +91,46 @@ comment. The Payments lead remains assigned."
 
 **Shot:** Return to the board or list to show DEMO-1 at Highest. Show the
 confirmed fields and a caption from the verified re-run: **100/100; field
-proposals unchanged**.
+proposals unchanged — "already matches the proposal"**.
 
 **Narration:** "Back in the list, the outage is now Highest. A re-run scores
-ninety-three with the updated context, while the confirmed field proposals
-remain unchanged. Applying the fields again is idempotent."
+one hundred and reports that the issue already matches the proposal.
+The confirmed field proposals remain unchanged. Applying the fields again
+is idempotent."
 
-### 2:20–2:45 — DEMO-3: 45/100 and an assignee proposal
+### 2:20–2:45 — DEMO-3: 65/100 and an assignee proposal
 
-**Shot:** DEMO-3, "Possible auth bypass in password reset": **45/100**,
-**Medium → Medium**, **low confidence**. Highlight **Unassigned → Identity
-component lead**, **+30** ownership signal, and added labels
+**Shot:** DEMO-3, "Possible auth bypass in password reset": **65/100**,
+**Medium → High**, **low confidence**. Show **base 40 (Bug) +25 security risk**.
+Highlight **Unassigned → 刘亦达 (Identity component lead)**, candidate **30**
+(**+30** ownership signal), and added labels
 `component-identity`, `triaged`.
 
-**Narration:** "The possible auth bypass scores forty-five and stays Medium,
-with low confidence. The summary supplies a security-risk signal, but the
-available evidence does not justify raising priority. It does propose the
-Identity component lead for this unassigned issue, and adds component-identity
-and triaged. Ownership can improve even when priority stays the same."
+**Narration:** "The possible auth bypass scores sixty-five: the Bug base of
+forty plus twenty-five for security risk. It moves from Medium to High, with
+low confidence. The proposal assigns the unassigned issue to the Identity
+component lead, with thirty ownership points, and adds component-identity
+and triaged. The priority rises while confidence reflects the limited evidence."
 
-### 2:45–3:00 — DEMO-5: 5/100
+### 2:45–3:00 — DEMO-5: 10/100
 
-**Shot:** DEMO-5, "Update onboarding email copy": **5/100**, **Low → Lowest**,
+**Shot:** DEMO-5, "Update onboarding email copy": **10/100**, **Low → Lowest**,
 **low confidence**, `triaged` as the only added label, and no confident
-assignee proposal.
+assignee proposal. Rationale: **base 25 (Task) -15 cosmetic**.
 
-**Narration:** "The onboarding email copy task scores five and drops from Low
-to Lowest. No urgency signals fired. It adds triaged, with no confident
-assignee proposal. The engine can deprioritize work as well as escalate it."
+**Narration:** "The onboarding email copy task scores ten: a Task base of
+twenty-five minus fifteen for cosmetic work. It drops from Low to Lowest
+with low confidence, adds triaged, and has no confident assignee proposal."
 
-### 3:00–3:30 — DEMO-7: 76/100, due tomorrow
+### 3:00–3:30 — DEMO-7: 81/100, due tomorrow
 
-**Shot:** DEMO-7, "Migrate billing webhooks": **76/100**, **Medium → Highest**,
+**Shot:** DEMO-7, "Migrate billing webhooks": **81/100**, **Medium → Highest**,
 **high confidence**, due **2026-12-08**. Show blocking DEMO-1 **+18** and
 related DEMO-1 **In Progress / Highest**, **+8**. Added labels: `incident`,
 `component-payments`, `triaged`.
 
 **Narration:** "The billing webhook migration is due tomorrow. It scores
-seventy-six and moves from Medium to Highest, with high confidence. It
+eighty-one and moves from Medium to Highest, with high confidence. It
 blocks the checkout issue, adding eighteen points, and the related checkout
 issue is now In Progress at Highest, adding eight. The proposed labels are
 incident, component-payments, and triaged. The deadline and connected work
@@ -148,16 +153,19 @@ the app and uses these read-only actions. Rovo chat is unavailable on this
 Free site, so this recording has no live chat demonstration. Chat
 availability depends on the site's Rovo rollout."
 
-### 4:10–4:30 — Tests: 42/42
+### 4:10–4:30 — Tests: 60/60
 
-**Shot:** Terminal test summary: **42 tests, 42 pass, 0 fail**, including
-**5/5 bundle regression tests**. Overlay the verified **forge lint: clean**
-result and deployed app version **2.2.0**. Hold the summary for readability.
+**Shot:** Terminal test summary: **60 tests, 60 pass, 0 fail**, including
+**13/13 bundle regression tests** and locale-equivalence tests (identical
+scores under Chinese/English payloads). Overlay **forge lint: clean**,
+**v2.3.0**, and **Locale-independent scoring: canonical untranslated type /
+priority names + status categories**. Hold the summary for readability.
 
-**Narration:** "Version two point two point zero passes all forty-two tests,
-including five bundle regression tests, and Forge lint is clean. The triage
-engine is deterministic and runs on Forge, with no external services or API
-keys required."
+**Narration:** "Version two point three point zero passes all sixty tests,
+including thirteen bundle regressions. Chinese and English payloads produce
+identical scores. Canonical untranslated type and priority names, plus status
+categories, make scoring locale-independent. Forge lint is clean. The engine
+runs on Forge with no external services or API keys."
 
 ### 4:30–4:40 — End card
 

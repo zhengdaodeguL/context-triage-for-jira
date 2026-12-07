@@ -96,10 +96,11 @@ Proposal = {
 
 ## Scoring model (signals.js + triage.js)
 Base score by issue type: Incident 55, Bug 40, Task 25, Story 20, Epic 15, other 20.
-Type is canonicalized through Jira's ID-based metadata and `untranslatedName`,
-falling back to the forced-English `name`. The base never depends on current
-priority. Workflow rules use status category keys and resolution presence;
-priority names resolve through metadata and writes use priority IDs. See
+Locale-independent scoring canonicalizes issue type and priority names through
+Jira's ID-based metadata and `untranslatedName`, falling back to the forced-English
+`name`. The base never depends on current priority. Workflow rules use status
+category keys and resolution presence; writes use priority IDs. Chinese and
+English payloads produce identical scores, verified by locale-equivalence tests. See
 [the locale regression report](LOCALE_SCORING.md) for the complete field audit.
 Additive signals (each emits a rationale bullet + citation):
 - Keyword severity in summary/description/comments (case-insensitive, word-boundary):
@@ -235,29 +236,35 @@ UI Kit (@forge/react, ForgeReconciler, invoke from @forge/bridge):
 
 ## Live demo project
 
-Live panel capture: app **2.2.0**, **2026-12-07 20:58 CST**,
+Live panel capture: app **2.3.0**, **2026-12-07 21:20 CST**,
 **contexttriage.atlassian.net**. Full evidence and judge setup are in
 [SUBMISSION.md](../SUBMISSION.md).
 
-- DEMO-1 checkout outage: 87/100, Medium → Highest, high confidence. Adds
-  incident/blocked/regression/component-payments/triaged; current Payments
-  component lead stays. Blocked by DEMO-7 (+12); resolved duplicate DEMO-2
-  ignored. Apply verified with updated fields and a posted summary comment;
-  re-run 100/100 with idempotent field proposals.
-- DEMO-3 auth bypass: 45/100, Medium → Medium, low confidence. Adds
-  component-identity/triaged; proposes the Identity component lead for the
-  unassigned issue. Security-risk evidence is insufficient to raise priority.
-- DEMO-5 cosmetic copy: 5/100, Low → Lowest, low confidence. Adds triaged;
-  no urgency signals or confident assignee proposal.
-- DEMO-7 migration: 76/100, Medium → Highest, high confidence. Adds
+- DEMO-1 checkout outage: 100/100, Medium → Highest, high confidence. Adds
+  incident/blocked/regression/component-payments/triaged; 刘亦达, current Payments
+  component lead, stays (candidate 42, including +30 for component lead).
+  Rationale: base 40 (Bug) +25 customer-facing outage +25 outage comment
+  (cited: "Support confirms the outage: all customers attempting checkout
+  are receiving error 500 and cannot access payment.") +12 blocked by DEMO-7
+  +10 regression comment +10 recent activity (2 comments/7d) +0 Confluence
+  no-match -15 resolved duplicate DEMO-2 ignored, clamped to 100/100.
+  Apply verified with updated fields and a posted summary comment;
+  re-run 100/100, "already matches the proposal", with idempotent field proposals.
+- DEMO-3 auth bypass: 65/100, Medium → High, low confidence. Adds
+  component-identity/triaged; Unassigned → 刘亦达, Identity component lead
+  (candidate 30, +30 for component lead). Base 40 (Bug) +25 security risk.
+- DEMO-5 cosmetic copy: 10/100, Low → Lowest, low confidence. Adds triaged;
+  base 25 (Task) -15 cosmetic; no urgency signals or confident assignee proposal.
+- DEMO-7 migration: 81/100, Medium → Highest, high confidence. Adds
   incident/component-payments/triaged; due 2026-12-08 (tomorrow at capture),
   blocking DEMO-1 (+18), related DEMO-1 In Progress / Highest (+8).
 
 Confluence search returned zero hits on all four issues. The manifest-declared
 Rovo agent is deployed with read-only actions; chat is unavailable on this Free
 site and depends on site rollout. MCP OAuth verification is pending. Apply
-writes to issues only after human confirmation. Verification: 42/42 tests,
-including 5/5 bundle regressions; `forge lint` clean.
+writes to issues only after human confirmation. Verification: 60/60 tests,
+including 13/13 bundle regressions and locale-equivalence tests proving identical
+scores under Chinese and English payloads; `forge lint` clean.
 
 ## Fixtures (src/core/fixtures.js)
 Used only by the offline `scripts/demo.mjs` (`npm run demo`) and unit tests.
@@ -269,6 +276,14 @@ are defined in the fixture source and unit tests; they are not live evidence.
 Each fixture: full TriageContext. Export listDemoScenarios + getDemoContext(id).
 
 ## Tests (node:test)
+
+Current verification: **60/60 tests**, including **13 bundle regressions**.
+
+- locale.test.js: Chinese/English payloads yield identical canonical scores
+  (DEMO-1 100, DEMO-3 65, DEMO-5 10, DEMO-7 81); type/priority metadata and
+  status categories preserve decisions across locales.
+- bundle.test.js: 13 regressions exercise the bundled resolver and actions,
+  including locale-equivalence and priority writes through canonical IDs.
 - triage.test.js: each fixture yields expected band/labels/assignee; Done issue
   proposes no priority change; citations non-empty for every rationale bullet.
 - signals.test.js: keyword caps, due-date windows, staleness with injected now.

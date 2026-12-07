@@ -9,7 +9,8 @@ Built for **Codegeist 2026** (Apps for Software Teams; bonus entries: Best
 app with Atlassian MCP, Best Agents Rovo).
 
 Verified deployed app: **2.3.0**. **60/60 tests** pass, including **13/13 bundle
-regressions**; `forge lint` is clean.
+regressions** and locale-equivalence tests with identical scores under Chinese
+and English payloads; `forge lint` is clean.
 
 ## Surfaces
 
@@ -72,10 +73,12 @@ from a normalized `TriageContext`:
 - **Confidence** reflects how many independent signals fired.
 - Done issues are never re-triaged.
 
+**Locale-independent scoring** keeps proposals robust across Jira locales.
 Jira/Confluence requests force English system fields. Issue types and priorities
-are resolved by ID to `untranslatedName` (falling back to `name`), with metadata
-cached per invocation. Workflow decisions use status category keys and resolution
-presence; priority updates use IDs. User-authored content is preserved. See the
+are resolved by ID to canonical `untranslatedName` (falling back to `name`), with
+metadata cached per invocation. Workflow decisions use status category keys and
+resolution presence; priority updates use IDs. User-authored content is preserved.
+See the
 [locale scoring diagnosis and regression evidence](docs/LOCALE_SCORING.md).
 
 **Human-in-the-loop.** The only write path is the panel's Apply button after
@@ -90,34 +93,34 @@ UI, and reflected in lower confidence instead of an error page.
 ## Live demo project
 
 These panel results were verified on **contexttriage.atlassian.net** at
-**2026-12-07 20:58 CST**, using app **2.2.0**. They describe the entrant's
+**2026-12-07 21:20 CST**, using app **2.3.0**. They describe the entrant's
 prepared site. Judges can use the [3-minute setup](SUBMISSION.md#testing-instructions-for-judges)
 to create their own issues.
 
-**Historical captures:** these 2.2.0 results include the locale bug. Canonical
-regression expectations after the fix are DEMO-1 **100**, DEMO-3 **65 / High**,
-DEMO-5 **10**, and DEMO-7 **81**. DEMO-1's recorded 87 used the incorrect
-localized Bug base of 20; its correct base is 40. See the
-[evidence and calculation](docs/LOCALE_SCORING.md#deterministic-base-and-demo-1-discrepancy).
+These are the final canonical live values, verified after the locale-independent
+scoring fix. Chinese and English payloads produce the same scores.
 
 | Live issue | Score / priority / confidence | Labels added | Ownership |
 |---|---|---|---|
-| DEMO-1 "Checkout returns 500 for all customers" | 87/100; Medium → Highest; high | `incident`, `blocked`, `regression`, `component-payments`, `triaged` | Current Payments component lead stays; candidate score 42, including +30 for component lead |
-| DEMO-3 "Possible auth bypass in password reset" | 45/100; Medium → Medium; low | `component-identity`, `triaged` | Unassigned → Identity component lead (+30 ownership signal) |
-| DEMO-5 "Update onboarding email copy" | 5/100; Low → Lowest; low | `triaged` | No confident assignee proposal |
-| DEMO-7 "Migrate billing webhooks" | 76/100; Medium → Highest; high | `incident`, `component-payments`, `triaged` | No ownership claim captured |
+| DEMO-1 "Checkout returns 500 for all customers" | 100/100; Medium → Highest; high | `incident`, `blocked`, `regression`, `component-payments`, `triaged` | 刘亦达, current Payments component lead, stays; candidate score 42, including +30 for component lead |
+| DEMO-3 "Possible auth bypass in password reset" | 65/100; Medium → High; low | `component-identity`, `triaged` | Unassigned → 刘亦达, Identity component lead; candidate score 30 (+30 ownership signal) |
+| DEMO-5 "Update onboarding email copy" | 10/100; Low → Lowest; low | `triaged` | No confident assignee proposal |
+| DEMO-7 "Migrate billing webhooks" | 81/100; Medium → Highest; high | `incident`, `component-payments`, `triaged` | No ownership claim captured |
 
 DEMO-1 retains its existing `backend`, `checkout`, and `payments` labels.
-Its rationale cites the outage comment ("Support confirms the outage: all
-customers attempting checkout are receiving error 500 and cannot access
-payment."), being blocked by DEMO-7 (+12), the regression comment, and the
-summary's live-impact signal. The resolved duplicate DEMO-2 is ignored.
+Its rationale is base 40 (Bug) +25 customer-facing outage +25 outage comment
+(cited: "Support confirms the outage: all customers attempting checkout are
+receiving error 500 and cannot access payment.") +12 blocked by DEMO-7
++10 regression comment +10 recent activity (2 comments/7d) +0 Confluence
+no-match -15 resolved duplicate DEMO-2 ignored, clamped to **100/100**.
 Apply was verified: fields updated and summary comment posted. A re-run
-scored **100/100** with idempotent field proposals after the context changed.
+remained **100/100** and reported "already matches the proposal", confirming
+idempotent field proposals.
 
-DEMO-3 cites the summary's security-risk signal but lacks enough evidence
-to raise priority; the Identity and Payments component leads are the same
-site user. DEMO-5 has no urgency signals. DEMO-7 is due **2026-12-08**
+DEMO-3 scores base 40 (Bug) +25 security risk = **65/100**, raising Medium to
+High with low confidence; the Identity and Payments component leads are the
+same site user, 刘亦达. DEMO-5 scores base 25 (Task) -15 cosmetic = **10/100**,
+with no urgency signals or confident assignee. DEMO-7 is due **2026-12-08**
 ("due tomorrow" at capture), blocks DEMO-1 (+18), and cites related DEMO-1
 being In Progress / Highest (+8).
 

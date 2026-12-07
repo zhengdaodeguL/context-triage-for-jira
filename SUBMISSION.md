@@ -2,7 +2,7 @@
 
 > Draft for the entrant to paste into Devpost after review. Keep the verified
 > installation link; fill the video URL placeholder after upload.
-> Live panel capture: version 2.2.0, 2026-12-07 20:58 CST,
+> Live panel capture: version 2.3.0, 2026-12-07 21:20 CST,
 > contexttriage.atlassian.net.
 
 ## Project name
@@ -96,6 +96,10 @@ recent commenters. Every signal must cite its source or it does not count.
   signal extraction, label proposal, assignee ranking, and the scoring
   engine. It is covered by unit tests (`node --test`); `npm run demo` runs
   four bundled fixtures locally/offline without a live Jira site.
+- **Locale-independent scoring:** canonical untranslated issue type and
+  priority names, plus status category keys, keep decisions stable across
+  Jira locales. Chinese and English payloads produce identical scores;
+  locale-equivalence tests cover the core and deployed bundles.
 - **No external LLM calls and no API keys.** The app is fully functional with
   platform features only; the Rovo agent's reasoning runs on Atlassian's
   platform, and the scoring engine is local deterministic code.
@@ -140,8 +144,9 @@ minimum scopes declared in the manifest.
   bypass (DEMO-3), cosmetic copy task (DEMO-5), and migration blocking the
   outage issue (DEMO-7), plus a confirmed Apply with field read-back and a
   posted summary comment.
-- Version 2.2.0 verification: **42/42 tests**, including **5/5 bundle
-  regression tests**, and clean `forge lint`.
+- Version 2.3.0 verification: **60/60 tests**, including **13/13 bundle
+  regression tests** and locale-equivalence coverage for identical scores
+  under Chinese and English payloads, and clean `forge lint`.
 - Zero secrets, zero external services, zero LLM keys: install and go.
 
 ## What we learned
@@ -173,29 +178,31 @@ minimum scopes declared in the manifest.
 
 ## Verified live panel results
 
-Captured on **contexttriage.atlassian.net**, **2026-12-07 20:58 CST**, app
-**2.2.0**. These are observed proposals on the entrant's site; judges can
+Captured on **contexttriage.atlassian.net**, **2026-12-07 21:20 CST**, app
+**2.3.0**. These are observed proposals on the entrant's site; judges can
 create their own issues using the setup below.
 
 | Issue | Score / priority / confidence | Labels added | Ownership |
 |---|---|---|---|
-| DEMO-1 "Checkout returns 500 for all customers" | 87/100; Medium → Highest; high | `incident`, `blocked`, `regression`, `component-payments`, `triaged` | Keeps the current Payments component lead; candidate score 42, including +30 for component lead |
-| DEMO-3 "Possible auth bypass in password reset" | 45/100; Medium → Medium; low | `component-identity`, `triaged` | Unassigned → Identity component lead, with a +30 component-lead signal |
-| DEMO-5 "Update onboarding email copy" | 5/100; Low → Lowest; low | `triaged` | No confident assignee proposal |
-| DEMO-7 "Migrate billing webhooks" | 76/100; Medium → Highest; high | `incident`, `component-payments`, `triaged` | No ownership claim captured |
+| DEMO-1 "Checkout returns 500 for all customers" | 100/100; Medium → Highest; high | `incident`, `blocked`, `regression`, `component-payments`, `triaged` | Keeps 刘亦达, Payments component lead; candidate score 42, including +30 for component lead |
+| DEMO-3 "Possible auth bypass in password reset" | 65/100; Medium → High; low | `component-identity`, `triaged` | Unassigned → 刘亦达, Identity component lead; candidate score 30 (+30 for component lead) |
+| DEMO-5 "Update onboarding email copy" | 10/100; Low → Lowest; low | `triaged` | No confident assignee proposal |
+| DEMO-7 "Migrate billing webhooks" | 81/100; Medium → Highest; high | `incident`, `component-payments`, `triaged` | No ownership claim captured |
 
 - **DEMO-1:** the existing `backend`, `checkout`, and `payments` labels stay.
-  The rationale cites the outage comment: "Support confirms the outage: all
-  customers attempting checkout are receiving error 500 and cannot access
-  payment." It also cites being blocked by DEMO-7 (+12), the regression
-  comment, and the summary's live-impact signal. Resolved duplicate DEMO-2
-  is ignored. Apply was verified: fields updated and the summary comment
-  posted. A re-run scored 100/100 with idempotent field proposals; the score
-  changed as the issue context changed.
-- **DEMO-3:** the summary's security-risk signal is cited, but the available
-  evidence is insufficient to raise priority. The Identity and Payments
-  component leads are the same site user.
-- **DEMO-5:** no urgency signals fired.
+  Rationale: base 40 (Bug) +25 customer-facing outage +25 outage comment
+  (cited: "Support confirms the outage: all customers attempting checkout
+  are receiving error 500 and cannot access payment.") +12 blocked by
+  DEMO-7 +10 regression comment +10 recent activity (2 comments/7d)
+  +0 Confluence no-match -15 resolved duplicate DEMO-2 ignored. The total
+  is clamped to 100/100. Apply was verified: fields updated and the summary
+  comment posted. A re-run remained 100/100 and reported "already matches
+  the proposal"; field proposals are idempotent.
+- **DEMO-3:** base 40 (Bug) +25 security risk = 65/100, raising Medium to
+  High with low confidence. The Identity and Payments component leads are
+  the same site user, 刘亦达.
+- **DEMO-5:** base 25 (Task) -15 cosmetic = 10/100; no urgency signals or
+  confident assignee proposal.
 - **DEMO-7:** due 2026-12-08, within one day at capture ("due tomorrow" in
   the recording). Its rationale cites blocking DEMO-1 (+18) and related
   DEMO-1 being In Progress / Highest (+8).
@@ -249,10 +256,10 @@ is pending and Rovo chat is unavailable on this site.
    `{"issueKey": "<your issue key>"}`. The entrant's OAuth smoke test is
    pending; capture the MCP video segment after verification.
 6. **Local verification (optional):** clone the repository, run
-   `npm install`, `npm test` (**42 tests**: triage engine, live-path, and
-   bundle regressions, including **5 bundle tests**), and `npm run demo`
-   (prints four bundled fixture proposals locally/offline). `forge lint`
-   validates the manifest and modules; it was clean for version **2.2.0**.
+   `npm install`, `npm test` (**60/60 tests**: triage engine, locale-equivalence,
+   live-path, and bundle regressions, including **13 bundle tests**), and
+   `npm run demo` (prints four bundled fixture proposals locally/offline). `forge lint`
+   validates the manifest and modules; it was clean for version **2.3.0**.
 
 The panel footage uses a prepared DEMO project on the entrant's site:
 DEMO-1 checkout outage, DEMO-3 auth bypass, DEMO-5 cosmetic copy, and DEMO-7
