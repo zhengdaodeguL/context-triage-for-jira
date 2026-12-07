@@ -8,6 +8,9 @@ every point of score. A human confirms before anything is written.
 Built for **Codegeist 2026** (Apps for Software Teams; bonus entries: Best
 app with Atlassian MCP, Best Agents Rovo).
 
+Verified deployed app: **2.2.0**. **42/42 tests** pass, including **5/5 bundle
+regressions**; `forge lint` is clean.
+
 ## Surfaces
 
 | Surface | Forge module | What it does |
@@ -18,6 +21,12 @@ app with Atlassian MCP, Best Agents Rovo).
 
 All three share one deterministic triage engine (`src/core/`). No external
 LLM calls, no API keys, no secrets: install and go.
+
+The manifest-declared Rovo agent is deployed with the app and exposes
+read-only actions. Chat availability depends on the site's Rovo rollout:
+the Free demo site has organization Rovo enabled, but no chat and an empty
+agent directory. A live Rovo chat demo is unavailable. The MCP OAuth smoke
+test is pending; capture its video segment after MCP verification.
 
 ## Architecture
 
@@ -73,16 +82,36 @@ UI, and reflected in lower confidence instead of an error page.
 
 ## Live demo project
 
-The panel, Rovo agent, and MCP tools load real Jira context for the live DEMO
-project issues below. Open each issue in the Context Triage panel, or pass its
-key to Rovo/MCP:
+These panel results were verified on **contexttriage.atlassian.net** at
+**2026-12-07 20:58 CST**, using app **2.2.0**. They describe the entrant's
+prepared site. Judges can use the [3-minute setup](SUBMISSION.md#testing-instructions-for-judges)
+to create their own issues.
 
-| Scenario | Expect |
-|---|---|
-| DEMO-1 Checkout returns 500 | Highest; `incident`, `payments`; assignee Priya (Payments lead) |
-| DEMO-3 Possible auth bypass | High; `security`, `needs-owner`; assignee Iris (Identity lead) |
-| DEMO-5 Onboarding copy typo | Low/Lowest; `stale` |
-| DEMO-7 Billing webhook migration | `blocked`; due-date pressure |
+| Live issue | Score / priority / confidence | Labels added | Ownership |
+|---|---|---|---|
+| DEMO-1 "Checkout returns 500 for all customers" | 87/100; Medium → Highest; high | `incident`, `blocked`, `regression`, `component-payments`, `triaged` | Current Payments component lead stays; candidate score 42, including +30 for component lead |
+| DEMO-3 "Possible auth bypass in password reset" | 45/100; Medium → Medium; low | `component-identity`, `triaged` | Unassigned → Identity component lead (+30 ownership signal) |
+| DEMO-5 "Update onboarding email copy" | 5/100; Low → Lowest; low | `triaged` | No confident assignee proposal |
+| DEMO-7 "Migrate billing webhooks" | 76/100; Medium → Highest; high | `incident`, `component-payments`, `triaged` | No ownership claim captured |
+
+DEMO-1 retains its existing `backend`, `checkout`, and `payments` labels.
+Its rationale cites the outage comment ("Support confirms the outage: all
+customers attempting checkout are receiving error 500 and cannot access
+payment."), being blocked by DEMO-7 (+12), the regression comment, and the
+summary's live-impact signal. The resolved duplicate DEMO-2 is ignored.
+Apply was verified: fields updated and summary comment posted. A re-run
+scored **93/100** with idempotent field proposals after the context changed.
+
+DEMO-3 cites the summary's security-risk signal but lacks enough evidence
+to raise priority; the Identity and Payments component leads are the same
+site user. DEMO-5 has no urgency signals. DEMO-7 is due **2026-12-08**
+("due tomorrow" at capture), blocks DEMO-1 (+18), and cites related DEMO-1
+being In Progress / Highest (+8).
+
+Confluence search returned **0 hits on all four issues**: "No Confluence
+pages matched this issue in the current search." Missing evidence lowers
+confidence; Jira evidence still supports high confidence on DEMO-1 and
+DEMO-7. The demo contains no Confluence runbook citations.
 
 Apply writes to these real issues only after a human reviews and confirms the
 selected changes. Rovo and MCP remain read-only.
@@ -97,7 +126,7 @@ Requires Node.js 24 (matching the Forge runtime).
 
 ```bash
 npm install
-npm test        # triage engine, live-path, and Forge bundle regression tests
+npm test        # 42 tests: triage engine, live-path, and Forge bundle regressions
 npm run test:bundle  # bundle and invoke the resolver + actions with stub host responses
 npm run demo    # print the four bundled fixture proposals locally/offline
 npm run lint    # forge lint — manifest and module validation (needs forge login)

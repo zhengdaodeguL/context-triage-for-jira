@@ -229,28 +229,37 @@ UI Kit (@forge/react, ForgeReconciler, invoke from @forge/bridge):
 
 ## Live demo project
 
-The deployed panel, Rovo agent, and MCP tools load real Jira issues:
+Live panel capture: app **2.2.0**, **2026-12-07 20:58 CST**,
+**contexttriage.atlassian.net**. Full evidence and judge setup are in
+[SUBMISSION.md](../SUBMISSION.md).
 
-- DEMO-1 checkout outage → Highest, incident/payments, Priya (Payments lead).
-- DEMO-3 auth bypass → High, security/needs-owner, Iris (Identity lead).
-- DEMO-5 stale cosmetic work → Low/Lowest, stale.
-- DEMO-7 migration blocked by DEMO-1 → blocked and due-date pressure.
+- DEMO-1 checkout outage: 87/100, Medium → Highest, high confidence. Adds
+  incident/blocked/regression/component-payments/triaged; current Payments
+  component lead stays. Blocked by DEMO-7 (+12); resolved duplicate DEMO-2
+  ignored. Apply verified with updated fields and a posted summary comment;
+  re-run 93/100 with idempotent field proposals.
+- DEMO-3 auth bypass: 45/100, Medium → Medium, low confidence. Adds
+  component-identity/triaged; proposes the Identity component lead for the
+  unassigned issue. Security-risk evidence is insufficient to raise priority.
+- DEMO-5 cosmetic copy: 5/100, Low → Lowest, low confidence. Adds triaged;
+  no urgency signals or confident assignee proposal.
+- DEMO-7 migration: 76/100, Medium → Highest, high confidence. Adds
+  incident/component-payments/triaged; due 2026-12-08 (tomorrow at capture),
+  blocking DEMO-1 (+18), related DEMO-1 In Progress / Highest (+8).
 
-Apply writes to these issues only after human confirmation.
+Confluence search returned zero hits on all four issues. The manifest-declared
+Rovo agent is deployed with read-only actions; chat is unavailable on this Free
+site and depends on site rollout. MCP OAuth verification is pending. Apply
+writes to issues only after human confirmation. Verification: 42/42 tests,
+including 5/5 bundle regressions; `forge lint` clean.
 
 ## Fixtures (src/core/fixtures.js)
 Used only by the offline `scripts/demo.mjs` (`npm run demo`) and unit tests.
 Their keys are local fixture identifiers, separate from the live demo project.
-Four scenarios with fixed `now` for determinism:
-1. DEMO-1 "Checkout returns 500 for all customers" — Bug, outage+payment
-   keywords, blocks DEMO-4, recent comments, component Payments with lead.
-   Expect Highest, labels incident+payments+regression?, assignee = payments lead.
-2. DEMO-2 "Possible auth bypass in password reset" — security keywords, no
-   assignee. Expect High/Highest, labels security+needs-owner.
-3. DEMO-3 "Update onboarding email copy" — Task, typo/cosmetic, stale 45d.
-   Expect Low/Lowest, labels stale.
-4. DEMO-4 "Migrate billing webhooks" — blocked by DEMO-1, due in 24h.
-   Expect blocked label, elevated priority.
+Four offline scenarios use a fixed `now` for determinism: checkout outage,
+security risk without an owner, stale cosmetic work, and a blocked migration
+with a near deadline. Their links, dates, identities, and expected proposals
+are defined in the fixture source and unit tests; they are not live evidence.
 Each fixture: full TriageContext. Export listDemoScenarios + getDemoContext(id).
 
 ## Tests (node:test)

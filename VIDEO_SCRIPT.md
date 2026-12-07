@@ -1,112 +1,182 @@
 # Demo Video Script — Context Triage for Jira (<5 minutes)
 
-Target length: 4:30. Record in 1080p, Jira Cloud site with the app installed.
-Narration in English (Devpost judging language). Keep the cursor deliberate;
-zoom the browser to 110–125% for panel readability.
+Target length: **4:40 including cards**, narration at approximately **150
+words per minute** with pauses for reading. Record in 1080p; use English
+narration and captions. Zoom the browser to 110–125% for panel readability.
 
-## Pre-recording checklist
+Panel evidence: **2.2.0**, **contexttriage.atlassian.net**, captured
+**2026-12-07 20:58 CST**. Scores below are the verified live values at capture.
+The opening proposal precedes Apply; the later re-run scores 93/100.
 
-- [ ] App installed on the recording Jira site; Context Triage panel visible
-      on an issue.
-- [ ] Prepare one live demo issue: a Bug, priority Medium, unassigned, with
-      a comment like "Support confirms production checkout is down, error 500
-      for all customers" and a "blocks" link to another open issue. Give it a
-      Payments component with a component lead set.
-- [ ] Rovo chat open in a second tab; MCP client (or the MCP inspector)
-      ready with the app's endpoint configured.
-- [ ] Terminal ready in the repo for the 20-second test shot.
-- [ ] Close notifications; hide bookmarks bar; use a clean browser profile.
+## Capture preparation
 
-## Shot list & narration
+- Use the verified board, panel, rationale, Apply result, and comment footage
+  in the order below. Preserve the initial 87/100 shot and the later 93/100
+  re-run as separate moments in the same workflow.
+- Keep the DEMO-7 shot tied to the 2026-12-07 recording: its due date is
+  2026-12-08, so the narration says "due tomorrow."
+- Confluence returned zero hits on all four issues. Show the actual no-match
+  message; there are no runbook citations in this recording.
+- Rovo chat is absent on this Free site despite organization Rovo being
+  enabled; the agent directory is empty. Use the deployment description
+  below, with no chat shot. Availability depends on the site's Rovo rollout.
+- MCP OAuth smoke test is pending. The MCP shot is **capture after MCP
+  verification**. Record its narration only once OAuth and the displayed
+  calls succeed; use the actual responses, whose scores may reflect later
+  context. Keep consent codes, tokens, and credentials out of the frame.
+- Terminal ready with the 42/42 test result. Close notifications and hide
+  the bookmarks bar.
 
-### 0:00–0:25 — Hook (talking head or voiceover on backlog)
+## Shot list and English narration
 
-**Shot:** Jira backlog/board full of Medium-priority issues. Slow scroll.
+### 0:00–0:20 — Board
 
-**Narration:** "Every backlog has an issue that looks Medium in the list but
-is actually a production outage — the evidence is buried in its comments and
-links. Reading all of that context for every issue takes minutes nobody has.
-Context Triage reads it for you — and shows its work."
+**Shot:** Jira board before Apply. Open with a two-second title overlay:
+"Context Triage for Jira — Codegeist 2026 · v2.2.0". Move to DEMO-1.
 
-### 0:25–1:20 — The panel on a live issue
+**Narration:** "A Medium issue can hide a production outage. The evidence
+is scattered across comments, dependencies, and related work. Context Triage
+gathers that context, proposes a priority, labels, and an owner, and shows
+the evidence before a person decides what to apply."
 
-**Shot:** Open the prepared live Bug. Open the Context Triage panel. Pause
-on the context summary stats, then the proposal card.
+### 0:20–0:55 — DEMO-1 panel: 87/100
 
-**Narration:** "Here's a bug sitting at Medium, unassigned. Context Triage
-pulls the issue, its links, recent comments, related issues, and Confluence
-pages, then scores it. The proposal: Highest priority, score 92 out of 100 —
-labels `incident`, `payments`, `regression` — and an assignee proposal for
-the Payments component lead."
+**Shot:** Open DEMO-1, "Checkout returns 500 for all customers", then its
+Context Triage panel. Hold on **87/100**, **Medium → Highest**, **high
+confidence**. Show added labels `incident`, `blocked`, `regression`,
+`component-payments`, `triaged`; existing labels are `backend`, `checkout`,
+`payments`. Ownership stays with the current Payments component lead;
+candidate score **42**, including the **+30** component-lead signal.
 
-### 1:20–2:00 — Cited rationale
+**Narration:** "Checkout is failing for all customers, but this issue is
+still Medium. The live proposal scores eighty-seven out of one hundred and
+recommends Highest, with high confidence. It adds incident, blocked,
+regression, component-payments, and triaged, preserving the existing labels.
+The current assignee stays: the Payments component lead. Component ownership
+contributes thirty points to the ownership ranking, separate from the
+urgency score."
 
-**Shot:** Scroll the rationale list slowly. Hover/highlight two bullets: the
-outage comment citation and the blocker link.
+### 0:55–1:40 — Rationale citations
 
-**Narration:** "Every point of that score cites its source: plus 25, outage
-confirmed in comment 10042 by Support; plus 12, this issue blocks an open
-migration; votes and watchers add more. No citation, no points — the
-proposal is auditable, and the confidence badge tells you how much evidence
-fired."
+**Shot:** Scroll to the outage comment citation, blocked-by DEMO-7 **+12**,
+regression comment, and summary live-impact signal. Show resolved duplicate
+DEMO-2 ignored. Pause on **Confluence hits: 0** and the message:
+"No Confluence pages matched this issue in the current search."
 
-### 2:00–2:40 — Human-confirmed apply
+**Narration:** "The outage evidence comes from this comment: 'Support
+confirms the outage: all customers attempting checkout are receiving error
+500 and cannot access payment.' Being blocked by DEMO-seven adds twelve
+points. The rationale also cites the regression comment and the summary's
+live impact. The resolved duplicate is ignored. Each signal has a source
+you can inspect. Context gathering also searches Confluence for related
+runbooks. This search found no matching pages, as did the other three issues.
+Missing evidence lowers confidence; the Jira signals here still support a
+high-confidence proposal. There is no runbook citation to show."
 
-**Shot:** Tick priority, labels, assignee, and "post summary comment". Click
-Apply. Show the success message with verified values; refresh the issue to
-show fields changed and the summary comment posted.
+### 1:40–2:05 — Apply verified
 
-**Narration:** "Nothing changes until a human confirms. I select the changes
-I accept, optionally post the triage summary as a comment, and apply. The
-app writes only those fields, then re-reads the issue to verify — what you
-see is the verified result, not a hope."
+**Shot:** Select priority, labels, and post summary comment. The assignee
+already matches. Click Apply; hold on the verified fields and posted summary
+comment. Use the captured successful Apply result.
 
-### 2:40–3:20 — Live demo issues (DEMO-3, DEMO-5, DEMO-7 quick cuts)
+**Narration:** "I review the proposal, accept the priority and label changes,
+and choose to post the summary comment. Apply writes the selected fields and
+reads the issue back. Here is the verified result, and here is the posted
+comment. The Payments lead remains assigned."
 
-**Shot:** Open the live DEMO-3 issue and its Context Triage panel (auth bypass
-→ High, `security`, `needs-owner`, assignee Iris), then DEMO-5 (stale cosmetic
-→ Low/Lowest, `stale`), then DEMO-7 (blocked + due tomorrow). ~12 seconds each.
+### 2:05–2:20 — Board/list after Apply
 
-**Narration:** "These live Jira issues exercise the same engine: a possible
-auth bypass scores High with a security label; a 45-day-old cosmetic task
-drops to Low as stale; a migration blocked by the
-outage issue is flagged blocked with due-date pressure. Each panel loads real
-Jira context, and changes still require human confirmation."
+**Shot:** Return to the board or list to show DEMO-1 at Highest. Show the
+confirmed fields and a caption from the verified re-run: **93/100; field
+proposals unchanged**.
 
-### 3:20–4:00 — Rovo agent
+**Narration:** "Back in the list, the outage is now Highest. A re-run scores
+ninety-three with the updated context, while the confirmed field proposals
+remain unchanged. Applying the fields again is idempotent."
 
-**Shot:** Rovo chat. Invoke Context Triage agent: "Why is DEMO-3 urgent?"
-Show the cited answer ending with the direction to the panel.
+### 2:20–2:45 — DEMO-3: 45/100 and an assignee proposal
 
-**Narration:** "The same engine powers a Rovo agent. Ask why an issue is
-urgent and it explains with the same citations. The agent is read-only by
-design — it proposes, the panel disposes. An agent should never silently
-reprioritize your backlog."
+**Shot:** DEMO-3, "Possible auth bypass in password reset": **45/100**,
+**Medium → Medium**, **low confidence**. Highlight **Unassigned → Identity
+component lead**, **+30** ownership signal, and added labels
+`component-identity`, `triaged`.
 
-### 4:00–4:25 — MCP server
+**Narration:** "The possible auth bypass scores forty-five and stays Medium,
+with low confidence. The summary supplies a security-risk signal, but the
+available evidence does not justify raising priority. It does propose the
+Identity component lead for this unassigned issue, and adds component-identity
+and triaged. Ownership can improve even when priority stays the same."
 
-**Shot:** MCP client calling `triage-issue` with `{"issueKey":"DEMO-1"}`;
-show the JSON proposal with citations. Briefly show the three tool names.
+### 2:45–3:00 — DEMO-5: 5/100
 
-**Narration:** "And because it's a native Forge MCP server, any MCP client
-can call get-issue-context, triage-issue, and find-related-issues — the
-same proposals, available to your whole agent toolchain."
+**Shot:** DEMO-5, "Update onboarding email copy": **5/100**, **Low → Lowest**,
+**low confidence**, `triaged` as the only added label, and no confident
+assignee proposal.
 
-### 4:25–4:45 — Tests + close
+**Narration:** "The onboarding email copy task scores five and drops from Low
+to Lowest. No urgency signals fired. It adds triaged, with no confident
+assignee proposal. The engine can deprioritize work as well as escalate it."
 
-**Shot:** Terminal: `npm test` green, `npm run demo` output scrolling.
-Cut back to the panel on the triaged issue.
+### 3:00–3:30 — DEMO-7: 76/100, due tomorrow
 
-**Narration:** "The engine is deterministic, unit-tested code — no API keys,
-no external services, Forge only. Context Triage: triage that reads the
-whole thread, cites its evidence, and waits for your confirmation. Thanks
-for watching."
+**Shot:** DEMO-7, "Migrate billing webhooks": **76/100**, **Medium → Highest**,
+**high confidence**, due **2026-12-08**. Show blocking DEMO-1 **+18** and
+related DEMO-1 **In Progress / Highest**, **+8**. Added labels: `incident`,
+`component-payments`, `triaged`.
 
-## Editing notes
+**Narration:** "The billing webhook migration is due tomorrow. It scores
+seventy-six and moves from Medium to Highest, with high confidence. It
+blocks the checkout issue, adding eighteen points, and the related checkout
+issue is now In Progress at Highest, adding eight. The proposed labels are
+incident, component-payments, and triaged. The deadline and connected work
+make the urgency visible."
 
-- Burn in captions (auto-captions corrected) — judges often watch muted.
-- Title card (2s): "Context Triage for Jira — Codegeist 2026".
-- End card (3s): installation link + repository URL as text.
+### 3:30–4:10 — MCP segment: capture after MCP verification
+
+**Shot:** **Pending OAuth smoke test — capture after MCP verification.**
+After consent succeeds, show the MCP client's three tools and a successful
+`triage-issue` call with `{"issueKey":"DEMO-1"}`. Show the returned citations.
+Use an overlay for the Rovo deployment note: "Manifest-declared Rovo agent ·
+read-only actions · chat availability depends on site rollout".
+
+**Narration (use after verification):** "The native Forge MCP server exposes
+get-issue-context, triage-issue, and find-related-issues. After site OAuth
+consent, this client requests a proposal for the checkout issue and receives
+its cited evidence. These actions are read-only; changes go through the
+panel's confirmation. A manifest-declared Rovo agent is also deployed with
+the app and uses these read-only actions. Rovo chat is unavailable on this
+Free site, so this recording has no live chat demonstration. Chat
+availability depends on the site's Rovo rollout."
+
+### 4:10–4:30 — Tests: 42/42
+
+**Shot:** Terminal test summary: **42 tests, 42 pass, 0 fail**, including
+**5/5 bundle regression tests**. Overlay the verified **forge lint: clean**
+result and deployed app version **2.2.0**. Hold the summary for readability.
+
+**Narration:** "Version two point two point zero passes all forty-two tests,
+including five bundle regression tests, and Forge lint is clean. The triage
+engine is deterministic and runs on Forge, with no external services or API
+keys required."
+
+### 4:30–4:40 — End card
+
+**Shot:** Product name, installation link and repository URL copied exactly
+from SUBMISSION.md. Put the full links in the YouTube description; keep the
+card readable and hold it through the end.
+
+**Narration:** "Context Triage: connected evidence, clear proposals, and
+human confirmation. Install it on your site and try the three-minute setup.
+Thanks for watching."
+
+## Editing and upload notes
+
+- Burn in corrected English captions, including the exact live scores and
+  the direction of the blocker relationship.
+- Use captured panel evidence for the four issues and the successful Apply.
+  Keep the MCP segment pending until verification supplies its footage.
 - Upload as public YouTube; title: "Context Triage for Jira — Codegeist
-  2026 Demo". Put the installation link and repo URL in the description.
-- Keep total runtime under 5:00 including cards (hard Codegeist limit).
+  2026 Demo". Copy the unchanged installation link and repository URL from
+  SUBMISSION.md into the description.
+- Fill the submission's video URL placeholder only after upload.
+- Keep the finished runtime under **5:00**, including title and end cards.

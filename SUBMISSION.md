@@ -1,7 +1,9 @@
 # Devpost Submission Draft — Context Triage for Jira
 
-> Draft for the entrant to paste into Devpost after review. Replace bracketed
-> placeholders (installation link, video URL) at submission time.
+> Draft for the entrant to paste into Devpost after review. Keep the verified
+> installation link; fill the video URL placeholder after upload.
+> Live panel capture: version 2.2.0, 2026-12-07 20:58 CST,
+> contexttriage.atlassian.net.
 
 ## Project name
 
@@ -50,16 +52,20 @@ triage engine:
    summary as a comment, and clicks Apply. The app writes only the confirmed
    fields and re-reads the issue to verify the result.
 
-2. **Rovo agent ("Context Triage").** Ask Rovo "Triage DEMO-1" or "Why is
-   DEMO-3 urgent?" The agent fetches the same connected context, computes
-   the same proposal, and explains it with citations. The agent is read-only
-   by design: it presents the proposal and directs the user to the panel to
-   confirm. It never claims to have changed an issue.
+2. **Rovo agent ("Context Triage").** Deployed with the app through the
+   manifest, with read-only actions for context, triage, and related issues.
+   Where Rovo chat and the agent are available, users can request a cited
+   proposal and follow the direction to the panel to confirm changes. Chat
+   availability depends on the site's Rovo rollout. On this Free demo site,
+   organization Rovo is enabled, but chat is absent and the agent directory
+   is empty; a live Rovo chat demonstration is unavailable.
 
 3. **MCP server (Atlassian MCP bonus).** The app exposes a native Forge
    `rovo:mcp` server with three tools — `get-issue-context`, `triage-issue`,
    and `find-related-issues` — so any MCP-compatible client (including Rovo
    and external agent tooling) can pull the same context and proposals.
+   The OAuth smoke test is pending; the video segment must be captured
+   after MCP verification.
 
 The triage engine is deterministic, testable code — not a black box. It
 scores an issue from a type-based base score plus cited signals: outage /
@@ -81,7 +87,11 @@ recent commenters. Every signal must cite its source or it does not count.
   verification.
 - **Confluence search** via CQL (`requestConfluence`) for related runbooks
   and docs, treated as best-effort: if Confluence is unavailable the panel
-  says so and lowers confidence instead of failing.
+  says so and lowers confidence instead of failing. All four live issues
+  returned zero hits: "No Confluence pages matched this issue in the current
+  search." Missing evidence lowers confidence; enough Jira evidence can
+  still support a high-confidence proposal. No live runbook citations are
+  claimed.
 - **Pure triage core** (`src/core/`) with zero Forge imports: normalization,
   signal extraction, label proposal, assignee ranking, and the scoring
   engine. It is covered by unit tests (`node --test`); `npm run demo` runs
@@ -126,9 +136,12 @@ minimum scopes declared in the manifest.
   verification.
 - Three first-class surfaces (panel, Rovo agent, MCP server) sharing one
   tested engine instead of three divergent implementations.
-- A live DEMO project with a production outage (DEMO-1), auth bypass (DEMO-3),
-  stale cosmetic task (DEMO-5), and blocked migration (DEMO-7), all using real
-  Jira context across the panel, Rovo, and MCP.
+- Verified live panel proposals for a checkout outage (DEMO-1), possible auth
+  bypass (DEMO-3), cosmetic copy task (DEMO-5), and migration blocking the
+  outage issue (DEMO-7), plus a confirmed Apply with field read-back and a
+  posted summary comment.
+- Version 2.2.0 verification: **42/42 tests**, including **5/5 bundle
+  regression tests**, and clean `forge lint`.
 - Zero secrets, zero external services, zero LLM keys: install and go.
 
 ## What we learned
@@ -158,43 +171,92 @@ minimum scopes declared in the manifest.
 - JavaScript (Node.js 24), React (UI Kit)
 - node:test for unit tests
 
+## Verified live panel results
+
+Captured on **contexttriage.atlassian.net**, **2026-12-07 20:58 CST**, app
+**2.2.0**. These are observed proposals on the entrant's site; judges can
+create their own issues using the setup below.
+
+| Issue | Score / priority / confidence | Labels added | Ownership |
+|---|---|---|---|
+| DEMO-1 "Checkout returns 500 for all customers" | 87/100; Medium → Highest; high | `incident`, `blocked`, `regression`, `component-payments`, `triaged` | Keeps the current Payments component lead; candidate score 42, including +30 for component lead |
+| DEMO-3 "Possible auth bypass in password reset" | 45/100; Medium → Medium; low | `component-identity`, `triaged` | Unassigned → Identity component lead, with a +30 component-lead signal |
+| DEMO-5 "Update onboarding email copy" | 5/100; Low → Lowest; low | `triaged` | No confident assignee proposal |
+| DEMO-7 "Migrate billing webhooks" | 76/100; Medium → Highest; high | `incident`, `component-payments`, `triaged` | No ownership claim captured |
+
+- **DEMO-1:** the existing `backend`, `checkout`, and `payments` labels stay.
+  The rationale cites the outage comment: "Support confirms the outage: all
+  customers attempting checkout are receiving error 500 and cannot access
+  payment." It also cites being blocked by DEMO-7 (+12), the regression
+  comment, and the summary's live-impact signal. Resolved duplicate DEMO-2
+  is ignored. Apply was verified: fields updated and the summary comment
+  posted. A re-run scored 93/100 with idempotent field proposals; the score
+  changed as the issue context changed.
+- **DEMO-3:** the summary's security-risk signal is cited, but the available
+  evidence is insufficient to raise priority. The Identity and Payments
+  component leads are the same site user.
+- **DEMO-5:** no urgency signals fired.
+- **DEMO-7:** due 2026-12-08, within one day at capture ("due tomorrow" in
+  the recording). Its rationale cites blocking DEMO-1 (+18) and related
+  DEMO-1 being In Progress / Highest (+8).
+
+All four searches returned **0 Confluence hits** and the no-match message
+quoted above. These observations verify the panel flow; MCP OAuth verification
+is pending and Rovo chat is unavailable on this site.
+
 ## Testing instructions for judges
 
 1. **Install:** open the installation link (https://developer.atlassian.com/console/install/f98044e1-6748-45a2-b8ed-20e89012f136?signature=AYABeNxy%2BgLrxHNDpErSVd7l%2BnsAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBu16Mrmu4Xw2VVTI6%2BPBO1wAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOIMnjVMWv%2BjdJHr3wIBEIA7hKJHDDvMzxlFNmQFv4kK1YeJv%2BwMl2qGtA3M15k1%2B2CtDpASW%2BWhX%2FmcKvliAI%2FBCTHeLSW7uDsxIbsAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgES77eXZir22kXbxcYUC1LKAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM8yh%2FFQ4FQOh7kd9fHAgEQgDsSSet%2FhPFylGUghuHHW3J28AA0hZSWXE%2FsQhT3g8Cmo4zrFz8YNyVgPQVirkAYXF0ox5th7h99w8NOAwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BBKtEGSGT6kdt0QRpkn6D%2FlVEAU8HDT2ctJscMdpgqpMQ8nQAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy6GU8onT1GIFOEYSYCARCAO1SGVLRNuZ5CNeoVoHI%2Bjnrn8S31mOPsvg1jLuHTpNLkPow3cwo4RDSHKnTjCB%2BBE2Qd04ED%2FFWlQFBRPNAgAAAAAMAAAQAAAAAAAAAAAAAAAAAM8376A6tCA0NzMAW%2FRLfy%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADImXgbTuXEe5Ly9ltp0XJQw8vtlLzwx1j0ld20uBVJnJILFH8RH48ae0YwjqB0xhRsHptC1kE3OE8IhkGE%2Fu1svKWU%3D&product=confluence&product=jira) and
    install Context Triage on a Jira Cloud site (a free Atlassian developer
    site works). Grant the requested scopes (Jira read/write, Confluence
    search/read).
-2. **Live demo project:** on the site with the prepared DEMO project, open
-   each real issue below and its **Context Triage** panel:
-   - **DEMO-1 "Checkout returns 500 for all customers"** → expect Highest
-     priority, labels including `incident` and `payments`, assignee proposal
-     "Priya Payments Lead", rationale citing the outage comment, blocker
-     link to DEMO-7, votes/watchers, and the Confluence runbook.
-   - **DEMO-3 "Possible auth bypass in password reset"** → expect High
-     priority with `security` and `needs-owner` labels and assignee proposal
-     "Iris Identity Lead".
-   - **DEMO-5 "Update onboarding email copy"** → expect Low/Lowest with a
-     `stale` label (45 days untouched, cosmetic).
-   - **DEMO-7 "Migrate billing webhooks"** → expect `blocked` (blocked by
-     DEMO-1) and due-date pressure (due in 24h).
-   The panel, Rovo, and MCP all load these issues from Jira. Apply writes to
-   real issues only after human confirmation.
-3. **Confirm changes:** on a live DEMO issue or another real issue, review
-   the proposal, tick the changes you accept (priority / labels / assignee /
-   post summary comment), click **Apply**, and confirm the verified result
-   matches the issue fields. Try it on a bug whose comments mention an outage,
-   or an issue blocked by an open issue, to see the corresponding signals fire.
-4. **Rovo agent:** in Rovo chat, invoke the **Context Triage** agent and ask
-   "Triage DEMO-1" or "Why is DEMO-3 urgent?" The agent returns the proposal
-   with citations and directs you to the panel to apply.
+2. **Create a 3-minute demo issue on your site:**
+   - In a project, add a **Payments** component and set yourself (or a
+     teammate) as its component lead.
+   - Create a Bug: summary "Checkout returns 500 for all customers",
+     priority Medium, unassigned, component Payments; mention the
+     checkout/payment failure in the description.
+   - Add a comment: "Support confirms production checkout is down —
+     error 500 for all customers."
+   - Create a Task "Migrate billing webhooks", link the Bug as
+     **blocks** → the Task, and set the Task's due date to tomorrow.
+   - Open the Bug and its **Context Triage** panel. Expect the proposal
+     to raise priority toward Highest/High with cited outage, payments,
+     and blocker signals, labels including `incident` and `payments`,
+     and the Payments component lead as the assignee proposal. The exact
+     score depends on votes, watchers, and comment activity on your site;
+     every point cites its source, and the confidence badge reflects how
+     much evidence fired. Confluence search may return no matching pages;
+     the panel reports that missing context honestly.
+3. **Confirm changes:** tick the changes you accept (priority / labels /
+   assignee / post summary comment), click **Apply**, and confirm the
+   verified result matches the issue fields. Try a bug whose comments
+   mention an outage, or an issue blocked by an open issue, to see the
+   corresponding signals fire. A cosmetic task with no blockers, votes,
+   or other urgency signals can fall to Low/Lowest — the engine
+   deprioritizes as well as escalates.
+4. **Rovo agent (where available):** in Rovo chat, invoke the **Context
+   Triage** agent and ask "Why is <your issue key> urgent?" The agent's
+   read-only actions provide the proposal with citations and direct you
+   to the panel to apply. The agent is deployed with the app and declared
+   in the manifest; chat availability depends on your site's Rovo rollout.
+   The entrant's Free site has organization Rovo enabled but no chat and
+   an empty agent directory, so the video does not show live Rovo chat.
 5. **MCP server:** connect an MCP client to the app's Forge MCP endpoint
-   [https://mcp.atlassian.com/forge/f98044e1-6748-45a2-b8ed-20e89012f136] and
-   call `get-issue-context`, `triage-issue`, and `find-related-issues` with
-   `{"issueKey": "DEMO-1"}`.
+   [https://mcp.atlassian.com/forge/f98044e1-6748-45a2-b8ed-20e89012f136],
+   complete the OAuth consent for your site, and call `get-issue-context`,
+   `triage-issue`, and `find-related-issues` with
+   `{"issueKey": "<your issue key>"}`. The entrant's OAuth smoke test is
+   pending; capture the MCP video segment after verification.
 6. **Local verification (optional):** clone the repository, run
-   `npm install`, `npm test` (triage engine and live-path regression tests),
-   and `npm run demo` (prints four bundled fixture proposals locally/offline).
-   `forge lint` validates the manifest and modules.
+   `npm install`, `npm test` (**42 tests**: triage engine, live-path, and
+   bundle regressions, including **5 bundle tests**), and `npm run demo`
+   (prints four bundled fixture proposals locally/offline). `forge lint`
+   validates the manifest and modules; it was clean for version **2.2.0**.
+
+The panel footage uses a prepared DEMO project on the entrant's site:
+DEMO-1 checkout outage, DEMO-3 auth bypass, DEMO-5 cosmetic copy, and DEMO-7
+migration blocking DEMO-1. Your installation does not require those issues.
 
 ## Links
 
