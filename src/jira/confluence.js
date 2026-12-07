@@ -1,4 +1,5 @@
 import api, { route } from '@forge/api';
+import { READ_HEADERS } from './headers.js';
 
 export async function searchConfluencePages(keywords) {
   try {
@@ -7,6 +8,7 @@ export async function searchConfluencePages(keywords) {
     const cql = `type=page AND text~"${text}"`;
     const response = await api.asUser().requestConfluence(
       route`/wiki/rest/api/search?cql=${cql}&limit=5`,
+      { headers: READ_HEADERS },
     );
     if (!response.ok) throw new Error(`Confluence search failed with status ${response.status}`);
     const data = await response.json();

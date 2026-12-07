@@ -96,6 +96,11 @@ Proposal = {
 
 ## Scoring model (signals.js + triage.js)
 Base score by issue type: Incident 55, Bug 40, Task 25, Story 20, Epic 15, other 20.
+Type is canonicalized through Jira's ID-based metadata and `untranslatedName`,
+falling back to the forced-English `name`. The base never depends on current
+priority. Workflow rules use status category keys and resolution presence;
+priority names resolve through metadata and writes use priority IDs. See
+[the locale regression report](LOCALE_SCORING.md) for the complete field audit.
 Additive signals (each emits a rationale bullet + citation):
 - Keyword severity in summary/description/comments (case-insensitive, word-boundary):
   - outage/down/cannot access/unavailable/production down: +25 (cap once)
@@ -149,7 +154,8 @@ citations (component name, related issue keys, comment ids).
   ORDER BY updated DESC, maxResults 8. On any failure return [].
 - `getComponentLeads(projectKey)`: GET /rest/api/3/project/{key}/components → name→lead.
 - `applyChanges(key, {priorityName, labels, assigneeAccountId})`:
-  PUT /rest/api/3/issue/{key} body {fields:{priority:{name}, labels, assignee:{accountId}}};
+  resolve priorityName through /rest/api/3/priority's untranslatedName/name, then
+  PUT /rest/api/3/issue/{key} body {fields:{priority:{id}, labels, assignee:{accountId}}};
   only include fields that changed. Then verify by re-fetching the issue.
 - `addComment(key, text)`: POST /rest/api/3/issue/{key}/comment with ADF doc.
 - Confluence: GET /wiki/rest/api/search?cql=text~"kw" AND type=page&limit=5 via

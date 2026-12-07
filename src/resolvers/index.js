@@ -1,7 +1,8 @@
 import ResolverModule from '@forge/resolver';
 import { triageIssue } from '../core/index.js';
 import { buildContext } from '../jira/context.js';
-import { getIssueRaw, applyIssueChanges, addCommentAdf } from '../jira/client.js';
+import { createMetadataCache, getIssueRaw, applyIssueChanges, addCommentAdf } from '../jira/client.js';
+import { canonicalName } from '../core/jira-fields.js';
 import { loadTriage as loadTriageWithContext, assertApplyAllowed } from './triage-helpers.js';
 
 // Forge's bundler can expose this CommonJS package as a namespace in ESM apps.
@@ -20,7 +21,8 @@ resolver.define('applyTriage', async ({ payload }) => {
   const { issueKey, selection = {}, postComment = false } = payload;
   assertApplyAllowed(issueKey);
 
-  const ctx = await buildContext(issueKey);
+  const cache = createMetadataCache();
+  const ctx = await buildContext(issueKey, cache);
   const proposal = triageIssue(ctx);
   if (proposal.rationale[0].signal === 'done') throw new Error('Issue is Done; triage changes are not applied');
 
@@ -33,7 +35,7 @@ resolver.define('applyTriage', async ({ payload }) => {
     ? proposal.assignee.proposed.accountId : undefined;
   const hasChanges = priorityName !== undefined || labels !== undefined || assigneeAccountId !== undefined;
   if (!hasChanges && !postComment) throw new Error('No changes selected');
-  if (hasChanges) await applyIssueChanges(issueKey, { priorityName, labels, assigneeAccountId });
+  if (hasChanges) await applyIssueChanges(issueKey, { priorityName, labels, assigneeAccountId }, cache);
 
   let commentPosted = false;
   if (postComment) {
@@ -53,13 +55,13 @@ resolver.define('applyTriage', async ({ payload }) => {
     commentPosted = true;
   }
 
-  const fresh = await getIssueRaw(issueKey);
+  const fresh = await getIssueRaw(issueKey, cache);
   const fields = fresh.fields ?? {};
   return {
     applied: { priorityName, labels, assigneeAccountId, commentPosted },
     verified: {
       key: fresh.key,
-      priority: fields.priority?.name ?? null,
+      priority: canonicalName(fields.priority, null),
       labels: fields.labels ?? [],
       assignee: fields.assignee ? {
         accountId: fields.assignee.accountId,

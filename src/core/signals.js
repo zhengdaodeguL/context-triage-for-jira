@@ -1,3 +1,6 @@
+import { isOpen } from './jira-fields.js';
+
+// Type alone determines the base; current priority never contributes to scoring.
 export const BASE_SCORES = Object.freeze({ Incident: 55, Bug: 40, Task: 25, Story: 20, Epic: 15 });
 
 export function baseScore(type) {
@@ -61,13 +64,6 @@ function timestamp(value) {
 function significantWords(text) {
   return new Set((String(text ?? '').toLowerCase().match(/[a-z0-9]+/g) ?? [])
     .filter((word) => word.length >= 4 && !STOPWORDS.has(word)));
-}
-
-function isOpen(issue) {
-  if (issue.statusCategory === 'done') return false;
-  const resolution = typeof issue.resolution === 'string' ? issue.resolution : issue.resolution?.name;
-  if (resolution && resolution.toLowerCase() !== 'unresolved') return false;
-  return issue.statusCategory ? true : !/^(?:done|closed|resolved)$/i.test(issue.status ?? '');
 }
 
 function commentCitation(comment, index) {

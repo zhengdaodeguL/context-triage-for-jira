@@ -8,7 +8,7 @@ every point of score. A human confirms before anything is written.
 Built for **Codegeist 2026** (Apps for Software Teams; bonus entries: Best
 app with Atlassian MCP, Best Agents Rovo).
 
-Verified deployed app: **2.2.0**. **42/42 tests** pass, including **5/5 bundle
+Verified deployed app: **2.3.0**. **60/60 tests** pass, including **13/13 bundle
 regressions**; `forge lint` is clean.
 
 ## Surfaces
@@ -59,6 +59,7 @@ from a normalized `TriageContext`:
 
 - **Score** = type base (Incident 55, Bug 40, Task 25, Story 20, Epic 15)
   + cited signals, clamped to 0–100, banded to Highest/High/Medium/Low/Lowest.
+  The base uses the canonical issue type and never the current priority.
 - **Signals** (each fires once, each must cite a source): outage / security /
   crash / payments / performance / cosmetic keywords; blocked-by and blocks
   links; due-date pressure; staleness; votes/watchers; comment velocity;
@@ -70,6 +71,12 @@ from a normalized `TriageContext`:
   Story/Task). Below a score of 12, no assignee is proposed.
 - **Confidence** reflects how many independent signals fired.
 - Done issues are never re-triaged.
+
+Jira/Confluence requests force English system fields. Issue types and priorities
+are resolved by ID to `untranslatedName` (falling back to `name`), with metadata
+cached per invocation. Workflow decisions use status category keys and resolution
+presence; priority updates use IDs. User-authored content is preserved. See the
+[locale scoring diagnosis and regression evidence](docs/LOCALE_SCORING.md).
 
 **Human-in-the-loop.** The only write path is the panel's Apply button after
 the user selects changes. Writes go through `api.asUser()` (the confirming
@@ -86,6 +93,12 @@ These panel results were verified on **contexttriage.atlassian.net** at
 **2026-12-07 20:58 CST**, using app **2.2.0**. They describe the entrant's
 prepared site. Judges can use the [3-minute setup](SUBMISSION.md#testing-instructions-for-judges)
 to create their own issues.
+
+**Historical captures:** these 2.2.0 results include the locale bug. Canonical
+regression expectations after the fix are DEMO-1 **100**, DEMO-3 **65 / High**,
+DEMO-5 **10**, and DEMO-7 **81**. DEMO-1's recorded 87 used the incorrect
+localized Bug base of 20; its correct base is 40. See the
+[evidence and calculation](docs/LOCALE_SCORING.md#deterministic-base-and-demo-1-discrepancy).
 
 | Live issue | Score / priority / confidence | Labels added | Ownership |
 |---|---|---|---|
@@ -126,7 +139,7 @@ Requires Node.js 24 (matching the Forge runtime).
 
 ```bash
 npm install
-npm test        # 42 tests: triage engine, live-path, and Forge bundle regressions
+npm test        # 60 tests: triage engine, locale, live-path, and Forge bundle regressions
 npm run test:bundle  # bundle and invoke the resolver + actions with stub host responses
 npm run demo    # print the four bundled fixture proposals locally/offline
 npm run lint    # forge lint — manifest and module validation (needs forge login)

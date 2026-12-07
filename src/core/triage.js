@@ -1,6 +1,7 @@
 import { baseScore, extractSignals } from './signals.js';
 import { proposeLabels } from './labels.js';
 import { scoreAssignees } from './assignee.js';
+import { isOpen } from './jira-fields.js';
 
 export const BANDS = Object.freeze(['Highest', 'High', 'Medium', 'Low', 'Lowest']);
 
@@ -12,13 +13,6 @@ function scoreBand(score) {
   if (score >= 35) return 'Medium';
   if (score >= 18) return 'Low';
   return 'Lowest';
-}
-
-function isOpen(issue) {
-  if (issue.statusCategory === 'done') return false;
-  const resolution = typeof issue.resolution === 'string' ? issue.resolution : issue.resolution?.name;
-  if (resolution && resolution.toLowerCase() !== 'unresolved') return false;
-  return issue.statusCategory ? true : !/^(?:done|closed|resolved)$/i.test(issue.status ?? '');
 }
 
 /** Produce a cited triage proposal without changing the supplied context. */

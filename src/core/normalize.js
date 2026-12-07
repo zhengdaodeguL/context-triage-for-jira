@@ -1,3 +1,5 @@
+import { canonicalName } from './jira-fields.js';
+
 /**
  * @typedef {Object} TriageIssue
  * @property {string} key
@@ -111,7 +113,7 @@ function relatedIssue(raw) {
     statusCategory: category(fields),
     assignee: person(fields.assignee),
     labels: [...array(fields.labels)],
-    resolution: name(fields.resolution, null),
+    resolution: fields.resolution == null ? null : (fields.resolution.id ?? name(fields.resolution)),
   };
 }
 
@@ -138,6 +140,7 @@ export function normalizeIssue(raw, extras = {}) {
       summary: linkedFields.summary ?? '',
       status: name(linkedFields.status),
       statusCategory: category(linkedFields),
+      resolution: linkedFields.resolution == null ? null : (linkedFields.resolution.id ?? name(linkedFields.resolution)),
     });
   }
 
@@ -146,10 +149,10 @@ export function normalizeIssue(raw, extras = {}) {
       key: raw?.key ?? '',
       summary: fields.summary ?? '',
       descriptionText: adfToText(fields.description),
-      type: name(fields.issuetype, 'Unknown'),
+      type: canonicalName(fields.issuetype, 'Unknown'),
       status: name(fields.status),
       statusCategory: category(fields),
-      priority: name(fields.priority, null),
+      priority: canonicalName(fields.priority, null),
       labels: [...array(fields.labels)],
       components: array(fields.components).map((component) => {
         const componentName = component.name ?? '';

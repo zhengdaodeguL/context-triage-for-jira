@@ -1,13 +1,9 @@
+import { isDone } from './jira-fields.js';
+
 const DAY = 24 * 60 * 60 * 1000;
 
 function timestamp(value) {
   return value == null || value === '' ? NaN : new Date(value).getTime();
-}
-
-function isDone(issue) {
-  return issue.statusCategory
-    ? issue.statusCategory === 'done'
-    : /^(?:done|closed|resolved)$/i.test(issue.status ?? '');
 }
 
 function compareIds(left, right) {

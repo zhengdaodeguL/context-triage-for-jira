@@ -1,5 +1,5 @@
 import { normalizeIssue } from '../core/index.js';
-import { getIssueRaw, getCommentsRaw, getComponentLeads, searchRelatedRaw, projectKeyFromIssueKey } from './client.js';
+import { createMetadataCache, getIssueRaw, getCommentsRaw, getComponentLeads, searchRelatedRaw, projectKeyFromIssueKey } from './client.js';
 import { searchConfluencePages } from './confluence.js';
 
 const STOP_WORDS = new Set([
@@ -13,8 +13,8 @@ export function topKeywords(summary) {
   return [...new Set(words.filter((word) => word.length >= 4 && !STOP_WORDS.has(word)))].slice(0, 3);
 }
 
-export async function buildContext(issueKey) {
-  const raw = await getIssueRaw(issueKey);
+export async function buildContext(issueKey, cache = createMetadataCache()) {
+  const raw = await getIssueRaw(issueKey, cache);
   const projectKey = projectKeyFromIssueKey(issueKey);
   const keywords = topKeywords(raw.fields?.summary);
   const sourcesUnavailable = [];
