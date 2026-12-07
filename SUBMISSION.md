@@ -188,7 +188,7 @@ minimum scopes declared in the manifest.
    "Triage DEMO-1" or "Why is DEMO-2 urgent?" The agent returns the proposal
    with citations and directs you to the panel to apply.
 5. **MCP server:** connect an MCP client to the app's Forge MCP endpoint
-   [INSERT MCP ENDPOINT, e.g. https://mcp.atlassian.com/forge/<appId>] and
+   [https://mcp.atlassian.com/forge/f98044e1-6748-45a2-b8ed-20e89012f136] and
    call `get-issue-context`, `triage-issue`, and `find-related-issues` with
    `{"issueKey": "DEMO-1"}`.
 6. **Local verification (optional):** clone the repository, run
@@ -200,4 +200,4 @@ minimum scopes declared in the manifest.
 
 - Installation link: [INSERT]
 - Demo video (<5 min, YouTube): [INSERT]
-- Source repository: [INSERT]
+- Source repository: https://github.com/zhengdaodeguL/context-triage-for-jira
