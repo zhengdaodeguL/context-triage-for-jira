@@ -5,14 +5,18 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.js",
+    "test:bundle": "node --test test/bundle.test.js",
     "demo": "node scripts/demo.mjs",
     "lint": "forge lint",
     "lint:local": "node scripts/forge-lint-local.mjs"
   },
   "dependencies": {
     "@forge/api": "^4.0.0",
-    "@forge/resolver": "^1.0.0",
+    "@forge/bridge": "^5.0.0",
     "@forge/react": "^11.0.0",
-    "@forge/bridge": "^5.0.0"
+    "@forge/resolver": "^1.0.0"
+  },
+  "devDependencies": {
+    "@forge/bundler": "7.4.0"
   }
 }

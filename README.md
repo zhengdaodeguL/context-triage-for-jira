@@ -93,15 +93,20 @@ tests; the deployed panel has no demo selector.
 
 ## Local development (no Atlassian account needed)
 
-Requires Node.js 20+ (developed on Node 24).
+Requires Node.js 24 (matching the Forge runtime).
 
 ```bash
 npm install
-npm test        # triage engine and live-path regression tests (node:test)
+npm test        # triage engine, live-path, and Forge bundle regression tests
+npm run test:bundle  # bundle and invoke the resolver + actions with stub host responses
 npm run demo    # print the four bundled fixture proposals locally/offline
 npm run lint    # forge lint — manifest and module validation (needs forge login)
 npm run lint:local  # same client-side Forge linters, offline, no login
 ```
+
+The bundle tests use `@forge/bundler` 7.4.0, matching Forge CLI 16.1.0, and
+the real installed `@forge/resolver` and `@forge/api` packages. They require
+no credentials or network access. See [the runtime interop diagnosis](docs/RUNTIME_INTEROP.md).
 
 ## Deploy to Atlassian Forge
 

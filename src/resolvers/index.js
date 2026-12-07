@@ -1,9 +1,11 @@
-import Resolver from '@forge/resolver';
+import ResolverModule from '@forge/resolver';
 import { triageIssue } from '../core/index.js';
 import { buildContext } from '../jira/context.js';
 import { getIssueRaw, applyIssueChanges, addCommentAdf } from '../jira/client.js';
 import { loadTriage as loadTriageWithContext, assertApplyAllowed } from './triage-helpers.js';
 
+// Forge's bundler can expose this CommonJS package as a namespace in ESM apps.
+const Resolver = ResolverModule.default ?? ResolverModule;
 const resolver = new Resolver();
 
 export { assertApplyAllowed };
