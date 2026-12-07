@@ -24,7 +24,10 @@ export async function buildContext(issueKey) {
       return [];
     }),
     getComponentLeads(projectKey),
-    searchRelatedRaw(issueKey, projectKey, keywords).catch(() => []),
+    searchRelatedRaw(issueKey, projectKey, keywords).catch(() => {
+      sourcesUnavailable.push('related-issues');
+      return [];
+    }),
     searchConfluencePages(keywords),
   ]);
   if (!confluence.ok) sourcesUnavailable.push('confluence');

@@ -22,16 +22,20 @@ resolver.define('getTriage', async ({ payload = {}, context }) => {
 });
 
 resolver.define('applyTriage', async ({ payload }) => {
-  const { issueKey, selection = {}, proposal, postComment = false } = payload;
+  const { issueKey, selection = {}, postComment = false } = payload;
   if (typeof issueKey !== 'string' || !issueKey.trim()) throw new Error('An issue key is required');
   if (issueKey.startsWith('DEMO-')) throw new Error('Demo issues are read-only; changes cannot be applied');
 
-  const raw = await getIssueRaw(issueKey);
-  const current = raw.fields ?? {};
-  const priorityName = selection.priority && proposal.priority.proposed !== current.priority?.name
+  const ctx = await buildContext(issueKey);
+  const proposal = triageIssue(ctx);
+  if (proposal.rationale[0].signal === 'done') throw new Error('Issue is Done; triage changes are not applied');
+
+  const current = ctx.issue;
+  const priorityName = selection.priority && proposal.priority.proposed !== current.priority
     ? proposal.priority.proposed : undefined;
-  const labels = selection.labels ? proposal.labels.proposed : undefined;
+  const labels = selection.labels === true && proposal.labels.added.length > 0 ? proposal.labels.proposed : undefined;
   const assigneeAccountId = selection.assignee && proposal.assignee.proposed && !proposal.assignee.noChange
+    && proposal.assignee.proposed.accountId !== current.assignee?.accountId
     ? proposal.assignee.proposed.accountId : undefined;
   const hasChanges = priorityName !== undefined || labels !== undefined || assigneeAccountId !== undefined;
   if (!hasChanges && !postComment) throw new Error('No changes selected');
@@ -40,7 +44,7 @@ resolver.define('applyTriage', async ({ payload }) => {
   let commentPosted = false;
   if (postComment) {
     const lines = [`Context Triage for ${issueKey}`];
-    if (priorityName !== undefined) lines.push(`Priority: ${current.priority?.name ?? 'None'} -> ${priorityName}`);
+    if (priorityName !== undefined) lines.push(`Priority: ${current.priority ?? 'None'} -> ${priorityName}`);
     if (labels !== undefined) lines.push(`Labels: ${(current.labels ?? []).join(', ') || 'None'} -> ${labels.join(', ') || 'None'}`);
     if (assigneeAccountId !== undefined) {
       lines.push(`Assignee: ${current.assignee?.displayName ?? 'Unassigned'} -> ${proposal.assignee.proposed.displayName ?? assigneeAccountId}`);
