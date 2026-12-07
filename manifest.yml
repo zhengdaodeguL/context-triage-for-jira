@@ -1,0 +1,109 @@
+modules:
+  jira:issuePanel:
+    - key: context-triage-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Context Triage
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: context-triage-agent
+      name: Context Triage
+      description: Triages Jira issues using linked issues, comments, related issues, and Confluence context, proposing priority, labels, and assignee with cited rationale.
+      prompt: |
+        You are Context Triage, a Jira triage assistant using connected issue context.
+        Always call get-issue-context first, then triage-issue for the issue key.
+        Use find-related-issues when the user asks for related issues or pages.
+        Present the priority, labels, and assignee proposal with citations for every claim.
+        Explain score drivers in plain language.
+        You are read-only and must never claim to have changed an issue.
+        Tell the user to open the Context Triage panel on the issue to review and confirm changes.
+        If the user gives a DEMO- key, use it as-is for demo data.
+        If context sources are unavailable, say which ones and lower your confidence accordingly.
+      conversationStarters:
+        - Triage DEMO-1
+        - Why is DEMO-2 urgent?
+        - Find issues related to DEMO-4
+      actions:
+        - get-issue-context
+        - triage-issue
+        - find-related-issues
+  rovo:mcp:
+    - key: context-triage-mcp
+      name: Context Triage MCP
+      tools:
+        - get-issue-context
+        - triage-issue
+        - find-related-issues
+  action:
+    - key: get-issue-context
+      name: Get issue context
+      function: getIssueContextFn
+      actionVerb: GET
+      description: >
+        Fetch connected context for a Jira issue: fields, links, recent comments,
+        related issues, and related Confluence pages. Call this before triaging.
+        Accepts real issue keys (e.g. PROJ-123) and demo keys DEMO-1..DEMO-4.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example PROJ-123 or DEMO-1.
+    - key: triage-issue
+      name: Triage issue
+      function: triageIssueFn
+      actionVerb: GET
+      description: >
+        Compute a triage proposal (priority, labels, assignee) with cited rationale
+        for a Jira issue. Read-only: this never changes the issue. Present the
+        proposal and direct the user to the Context Triage panel to confirm.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example PROJ-123 or DEMO-1.
+    - key: find-related-issues
+      name: Find related issues
+      function: findRelatedIssuesFn
+      actionVerb: GET
+      description: >
+        Find related Jira issues and Confluence pages for an issue key using
+        keyword overlap and CQL search.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example PROJ-123 or DEMO-1.
+  function:
+    - key: resolver
+      handler: resolvers/index.handler
+    - key: getIssueContextFn
+      handler: actions/index.getIssueContext
+    - key: triageIssueFn
+      handler: actions/index.triageIssueAction
+    - key: findRelatedIssuesFn
+      handler: actions/index.findRelatedIssues
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - search:confluence
+    - read:page:confluence
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/00000000-0000-4000-8000-000000000001
+  rovo:
+    tag: triage
+    description: Context-aware Jira issue triage with cited priority, label, and assignee proposals
+    keywords: ["jira", "triage", "prioritization", "issue-context"]
