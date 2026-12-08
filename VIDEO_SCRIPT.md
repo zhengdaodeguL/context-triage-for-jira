@@ -21,10 +21,9 @@ The opening proposal and the re-run both score 100/100; the re-run reports
 - Rovo chat is absent on this Free site despite organization Rovo being
   enabled; the agent directory is empty. Use the deployment description
   below, with no chat shot. Availability depends on the site's Rovo rollout.
-- MCP OAuth smoke test is pending. The MCP shot is **capture after MCP
-  verification**. Record its narration only once OAuth and the displayed
-  calls succeed; use the actual responses, whose scores may reflect later
-  context. Keep consent codes, tokens, and credentials out of the frame.
+- MCP OAuth smoke test passed on 2026-12-08. The v2 cut includes the MCP
+  shot recorded from the actual successful responses (DEMO-3 65/100,
+  DEMO-1 100/100). No consent codes, tokens, or credentials are in frame.
 - Terminal ready with the 60/60 test result. Close notifications and hide
   the bookmarks bar.
 
@@ -136,11 +135,11 @@ issue is now In Progress at Highest, adding eight. The proposed labels are
 incident, component-payments, and triaged. The deadline and connected work
 make the urgency visible."
 
-### 3:30–4:10 — MCP segment: capture after MCP verification
+### MCP segment (v2, recorded 2026-12-08 after verification)
 
-**Shot:** **Pending OAuth smoke test — capture after MCP verification.**
-After consent succeeds, show the MCP client's three tools and a successful
-`triage-issue` call with `{"issueKey":"DEMO-1"}`. Show the returned citations.
+**Shot:** Recorded after the OAuth smoke test passed: the MCP client's
+three tools and successful `triage-issue` calls (DEMO-3 65/100
+Medium → High, DEMO-1 100/100) with the returned citations.
 Use an overlay for the Rovo deployment note: "Manifest-declared Rovo agent ·
 read-only actions · chat availability depends on site rollout".
 
@@ -182,9 +181,9 @@ Thanks for watching."
 - Burn in corrected English captions, including the exact live scores and
   the direction of the blocker relationship.
 - Use captured panel evidence for the four issues and the successful Apply.
-  Keep the MCP segment pending until verification supplies its footage.
-- Upload as public YouTube; title: "Context Triage for Jira — Codegeist
-  2026 Demo". Copy the unchanged installation link and repository URL from
-  SUBMISSION.md into the description.
-- Fill the submission's video URL placeholder only after upload.
+  The MCP segment uses the verified 2026-12-08 footage.
+- Uploaded as public YouTube on 2026-12-09; title: "Context Triage for
+  Jira — Codegeist 2026 Demo":
+  https://www.youtube.com/watch?v=eamj42XkK5Y
+- The submission's video URL is filled in SUBMISSION.md.
 - Keep the finished runtime under **5:00**, including title and end cards.

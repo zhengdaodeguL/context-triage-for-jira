@@ -27,7 +27,11 @@ The manifest-declared Rovo agent is deployed with the app and exposes
 read-only actions. Chat availability depends on the site's Rovo rollout:
 the Free demo site has organization Rovo enabled, but no chat and an empty
 agent directory. A live Rovo chat demo is unavailable. The MCP OAuth smoke
-test is pending; capture its video segment after MCP verification.
+test passed on 2026-12-08: `tools/list` returned `get-issue-context`,
+`triage-issue`, and `find-related-issues`, and live `triage-issue` calls
+matched the panel proposals (DEMO-1 100/100, DEMO-3 65/100). The public
+demo video shows a live MCP call:
+https://www.youtube.com/watch?v=eamj42XkK5Y
 
 ## Architecture
 

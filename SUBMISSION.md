@@ -1,7 +1,7 @@
 # Devpost Submission Draft — Context Triage for Jira
 
-> Draft for the entrant to paste into Devpost after review. Keep the verified
-> installation link; fill the video URL placeholder after upload.
+> Draft for the entrant to paste into Devpost after review. The verified
+> installation link and the public demo-video URL are filled in below.
 > Live panel capture: version 2.3.0, 2026-12-07 21:20 CST,
 > contexttriage.atlassian.net.
 
@@ -210,8 +210,9 @@ create their own issues using the setup below.
   DEMO-1 being In Progress / Highest (+8).
 
 All four searches returned **0 Confluence hits** and the no-match message
-quoted above. These observations verify the panel flow; MCP OAuth verification
-is pending and Rovo chat is unavailable on this site.
+quoted above. These observations verify the panel flow; the MCP OAuth smoke
+test passed on 2026-12-08 (see the MCP server section above), while Rovo
+chat remains unavailable on this site.
 
 ## Testing instructions for judges
 
@@ -271,5 +272,5 @@ migration blocking DEMO-1. Your installation does not require those issues.
 ## Links
 
 - Installation link: https://developer.atlassian.com/console/install/f98044e1-6748-45a2-b8ed-20e89012f136?signature=AYABeNxy%2BgLrxHNDpErSVd7l%2BnsAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBu16Mrmu4Xw2VVTI6%2BPBO1wAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDOIMnjVMWv%2BjdJHr3wIBEIA7hKJHDDvMzxlFNmQFv4kK1YeJv%2BwMl2qGtA3M15k1%2B2CtDpASW%2BWhX%2FmcKvliAI%2FBCTHeLSW7uDsxIbsAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgES77eXZir22kXbxcYUC1LKAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM8yh%2FFQ4FQOh7kd9fHAgEQgDsSSet%2FhPFylGUghuHHW3J28AA0hZSWXE%2FsQhT3g8Cmo4zrFz8YNyVgPQVirkAYXF0ox5th7h99w8NOAwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BBKtEGSGT6kdt0QRpkn6D%2FlVEAU8HDT2ctJscMdpgqpMQ8nQAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy6GU8onT1GIFOEYSYCARCAO1SGVLRNuZ5CNeoVoHI%2Bjnrn8S31mOPsvg1jLuHTpNLkPow3cwo4RDSHKnTjCB%2BBE2Qd04ED%2FFWlQFBRPNAgAAAAAMAAAQAAAAAAAAAAAAAAAAAM8376A6tCA0NzMAW%2FRLfy%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADImXgbTuXEe5Ly9ltp0XJQw8vtlLzwx1j0ld20uBVJnJILFH8RH48ae0YwjqB0xhRsHptC1kE3OE8IhkGE%2Fu1svKWU%3D&product=confluence&product=jira
-- Demo video (<5 min, YouTube): https://www.youtube.com/watch?v=-jFWJdBPbR4
+- Demo video (<5 min, YouTube): https://www.youtube.com/watch?v=eamj42XkK5Y
 - Source repository: https://github.com/zhengdaodeguL/context-triage-for-jira
