@@ -64,8 +64,10 @@ triage engine:
    `rovo:mcp` server with three tools — `get-issue-context`, `triage-issue`,
    and `find-related-issues` — so any MCP-compatible client (including Rovo
    and external agent tooling) can pull the same context and proposals.
-   The OAuth smoke test is pending; the video segment must be captured
-   after MCP verification.
+   The OAuth smoke test passed on 2026-12-08: tools/list returned
+   get-issue-context, triage-issue, and find-related-issues, and live
+   triage-issue calls on the demo site matched the panel proposals
+   (DEMO-1 100/100, DEMO-3 65/100).
 
 The triage engine is deterministic, testable code — not a black box. It
 scores an issue from a type-based base score plus cited signals: outage /
@@ -254,8 +256,8 @@ is pending and Rovo chat is unavailable on this site.
    [https://mcp.atlassian.com/forge/f98044e1-6748-45a2-b8ed-20e89012f136],
    complete the OAuth consent for your site, and call `get-issue-context`,
    `triage-issue`, and `find-related-issues` with
-   `{"issueKey": "<your issue key>"}`. The entrant's OAuth smoke test is
-   pending; capture the MCP video segment after verification.
+   `{"issueKey": "<your issue key>"}`. The entrant verified this flow
+   end to end on 2026-12-08; the demo video shows a live MCP call.
 6. **Local verification (optional):** clone the repository, run
    `npm install`, `npm test` (**60/60 tests**: triage engine, locale-equivalence,
    live-path, and bundle regressions, including **13 bundle tests**), and
