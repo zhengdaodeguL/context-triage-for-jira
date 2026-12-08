@@ -229,7 +229,8 @@ is pending and Rovo chat is unavailable on this site.
      **blocks** → the Task, and set the Task's due date to tomorrow.
    - Open the Bug and its **Context Triage** panel. Expect the proposal
      to raise priority toward Highest/High with cited outage, payments,
-     and blocker signals, labels including `incident` and `payments`,
+     and blocker signals, labels including `incident` and
+     `component-payments`,
      and the Payments component lead as the assignee proposal. The exact
      score depends on votes, watchers, and comment activity on your site;
      every point cites its source, and the confidence badge reflects how
